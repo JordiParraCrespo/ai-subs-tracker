@@ -305,7 +305,6 @@
       "soon": "Se reinician en 24 h",
       "soonSub": "Úsalas primero"
     },
-    "usageWindow": "Uso en esta ventana",
     "left": "Libre",
     "weeklyLimit": "Límite semanal",
     "neededPace": "Ritmo necesario",
@@ -329,6 +328,24 @@
       "hotSub": "Pasa trabajo a {{other}} hasta que se reinicie {{when}}",
       "hotSubAlone": "Baja el ritmo hasta que se reinicie {{when}}",
       "none": "Todas las cuentas van al ritmo. Nada que mover esta semana."
+    },
+    "weekUsed": "Usado esta semana",
+    "weekWindow": "del límite semanal",
+    "sessionUsed": "Usado en esta sesión",
+    "sessionWindow": "ventana de 5 horas",
+    "noSession": "solo semanal",
+    "ranking": "Ordenando {{ranked}} de {{total}} cuentas",
+    "skipped": {
+      "title": "Fuera de la cola",
+      "reason": {
+        "signin": "Vuelve a iniciar sesión para leer sus límites",
+        "stale": "Desactualizada hasta que su CLI renueve el inicio de sesión",
+        "unreadable": "No se pudo leer su uso",
+        "noWeekly": "No hay lectura del límite semanal para ordenarla"
+      }
+    },
+    "next": {
+      "open": "Abrir Tokenmaxx"
     }
   },
   "people": {

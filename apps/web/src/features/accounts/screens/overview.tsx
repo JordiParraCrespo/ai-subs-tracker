@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FirstRun } from '../sections/first-run';
 import { NeedsAttention } from '../sections/needs-attention';
 import { OverviewHeadline } from '../sections/overview-headline';
+import { TokenmaxxNext } from '../sections/tokenmaxx-next';
 import { UpcomingResets } from '../sections/upcoming-resets';
 
 /** Part of the day for the greeting: morning until noon, afternoon until six. */
@@ -28,6 +29,7 @@ export function OverviewScreen() {
         <PageHead className="mb-0" title={greeting} sub={t('accounts.overview.sub')} />
         <OverviewHeadline />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-stretch gap-4">
+          <TokenmaxxNext />
           <NeedsAttention />
           <UpcomingResets />
         </div>
