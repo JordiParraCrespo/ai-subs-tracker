@@ -305,7 +305,6 @@
       "soon": "Resetting in 24h",
       "soonSub": "Use these first"
     },
-    "usageWindow": "Usage this window",
     "left": "Left",
     "weeklyLimit": "Weekly limit",
     "neededPace": "Needed pace",
@@ -329,6 +328,24 @@
       "hotSub": "Move work to {{other}} until it resets {{when}}",
       "hotSubAlone": "Slow down until it resets {{when}}",
       "none": "Every account is on track. Nothing to move this week."
+    },
+    "weekUsed": "Used this week",
+    "weekWindow": "of the weekly limit",
+    "sessionUsed": "Used this session",
+    "sessionWindow": "5-hour window",
+    "noSession": "weekly only",
+    "ranking": "Ranking {{ranked}} of {{total}} accounts",
+    "skipped": {
+      "title": "Not in the queue",
+      "reason": {
+        "signin": "Sign in again to read its limits",
+        "stale": "Out of date until its CLI renews the login",
+        "unreadable": "Its usage could not be read",
+        "noWeekly": "No weekly limit reading to rank it by"
+      }
+    },
+    "next": {
+      "open": "Open Tokenmaxx"
     }
   },
   "people": {

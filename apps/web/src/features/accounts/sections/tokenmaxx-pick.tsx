@@ -14,6 +14,7 @@ import { useNow } from '@flama/react-hooks';
 import { PROVIDER_IDS, type ProviderId } from '@flama/shared/subscriptions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WindowUse } from '../components/window-use';
 import { useResetIn } from '../hooks/use-reset-in';
 import { useSwitchAccount } from '../hooks/use-switch-account';
 import { formatMoney } from '../lib/format';
@@ -149,6 +150,7 @@ export function TokenmaxxPick() {
               )}
             </div>
           </div>
+          {pick && <WindowUse week={pick.used} session={pick.session} />}
           <span className="ds-text-label text-pretty">{reason}</span>
           {pick && (
             <div className="mt-auto flex flex-wrap gap-2">
