@@ -264,7 +264,7 @@ export type WeeklyPeakResponseDto = {
 
 export type AccountResponseDto = {
     id: string;
-    provider: 'claude-code' | 'codex' | 'grok' | 'zai' | 'bigmodel';
+    provider: 'claude-code' | 'codex' | 'grok' | 'zai' | 'bigmodel' | 'gemini';
     externalId: string;
     /**
      * The person's label, else the email
@@ -454,7 +454,7 @@ export type SyncAccountsRequest = {
 };
 
 export type CreateAccountRequest = {
-    provider: 'zai' | 'bigmodel';
+    provider: 'zai' | 'bigmodel' | 'gemini';
     label: string;
     email?: string | null;
     planId: string;

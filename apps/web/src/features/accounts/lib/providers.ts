@@ -7,6 +7,7 @@ export const PROVIDER_NAMES: Record<ProviderId, string> = {
   grok: 'Grok Build',
   zai: 'Z.AI',
   bigmodel: 'BigModel',
+  gemini: 'Google AI',
 };
 
 /**
@@ -20,6 +21,7 @@ export const PROVIDER_VENDORS: Record<ProviderId, string> = {
   grok: 'xAI',
   zai: 'Z.AI',
   bigmodel: 'BigModel',
+  gemini: 'Google',
 };
 
 export const PROVIDER_ORDER: readonly ProviderId[] = [
@@ -28,6 +30,7 @@ export const PROVIDER_ORDER: readonly ProviderId[] = [
   'grok',
   'zai',
   'bigmodel',
+  'gemini',
 ];
 
 /**

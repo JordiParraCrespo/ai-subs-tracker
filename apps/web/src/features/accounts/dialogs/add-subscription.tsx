@@ -35,6 +35,7 @@ const INITIALS = {
   grok: 'GB',
   zai: 'ZA',
   bigmodel: 'BM',
+  gemini: 'GA',
 } as const satisfies Record<ProviderId, string>;
 
 const MANUAL_FORM = 'add-manual-account';
@@ -52,7 +53,7 @@ type Step =
  * Grok Build by a one-time code). The
  * sign-in runs on the machine, so in a browser picking one says where to do
  * it instead. A tool with nothing to sign in to on the machine (Z.AI,
- * BigModel) is a short form instead, in the browser too: ResetOwl tracks its
+ * BigModel, Google AI) is a short form instead, in the browser too: ResetOwl tracks its
  * plan; reading its usage with a key is a later, opt-in step in the desktop app.
  * Opened from a calendar day, the form starts with that billing day; a login
  * signed in here reports its own day or gets one set afterwards.

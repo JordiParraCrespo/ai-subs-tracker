@@ -422,7 +422,8 @@
       "codex": "Inicia sesión en openai.com",
       "grok": "Inicia sesión en x.ai",
       "zai": "Añádelo a mano: plan, precio y día de cobro",
-      "bigmodel": "China continental. Añádelo a mano, como Z.AI"
+      "bigmodel": "China continental. Añádelo a mano, como Z.AI",
+      "gemini": "Gemini y Antigravity. Añádelo a mano: plan, precio y día de cobro"
     },
     "claude": {
       "title": "Termina de iniciar sesión en Claude",

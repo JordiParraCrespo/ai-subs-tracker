@@ -43,7 +43,7 @@ billing are available as Flama plugins (see [Plugins](#plugins)).
   `CodingAgentProvider`, its id in `LOCAL_PROVIDER_IDS`, its plans, and a line
   in the registry. Nothing in the API or the screens should need to change.
   A provider with no login to read and no documented usage API (Z.AI's Coding
-  Plan) is a **manual** one instead: its id in `MANUAL_PROVIDER_IDS`, its
+  Plan, Google AI's plans) is a **manual** one instead: its id in `MANUAL_PROVIDER_IDS`, its
   plans, no folder. It is added with `POST /v1/accounts`, its usage recorded
   with `POST /v1/accounts/:id/usage`, it is never synced and never activated
   for terminals, and the API holds no credential for it. Never invent a

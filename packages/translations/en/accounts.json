@@ -422,7 +422,8 @@
       "codex": "Sign in through openai.com",
       "grok": "Sign in through x.ai",
       "zai": "Add it by hand: plan, price and billing day",
-      "bigmodel": "Mainland China. Add it by hand, like Z.AI"
+      "bigmodel": "Mainland China. Add it by hand, like Z.AI",
+      "gemini": "Gemini and Antigravity. Add it by hand: plan, price and billing day"
     },
     "claude": {
       "title": "Finish signing in to Claude",

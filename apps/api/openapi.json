@@ -2884,7 +2884,7 @@
           },
           "provider": {
             "type": "string",
-            "enum": ["claude-code", "codex", "grok", "zai", "bigmodel"]
+            "enum": ["claude-code", "codex", "grok", "zai", "bigmodel", "gemini"]
           },
           "externalId": {
             "type": "string"
@@ -3500,7 +3500,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": ["zai", "bigmodel"]
+            "enum": ["zai", "bigmodel", "gemini"]
           },
           "label": {
             "type": "string",
