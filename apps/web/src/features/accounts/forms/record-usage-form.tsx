@@ -2,6 +2,7 @@ import { Field, FieldError, FieldGroup, FieldLabel, Input } from '@flama/design-
 import type { AccountEntity } from '@flama/frontend-consumer';
 import { useZodResolver } from '@flama/frontend-web';
 import { type RecordUsageFormValues, recordUsageFormSchema } from '@flama/shared/schemas/accounts';
+import { findPlan } from '@flama/shared/subscriptions';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +19,8 @@ function localInputValue(iso: string | null): string {
 /**
  * A usage reading copied from the vendor's page: percent of the 5-hour and
  * weekly allowances used, and when the week resets. Starts from the last
- * reading's weekly reset, which rarely changes. The dialog renders the submit
+ * reading's weekly reset, which rarely changes. A plan with a weekly limit
+ * only (Google AI Plus) is not asked for a 5-hour figure. The dialog renders the submit
  * button and points it at `id`.
  */
 export function RecordUsageForm({
@@ -46,20 +48,24 @@ export function RecordUsageForm({
     },
   });
 
+  const weeklyOnly = findPlan(account.planId)?.windows === 'weekly';
+
   return (
     <form id={id} onSubmit={handleSubmit(onSubmit)} noValidate>
       <FieldGroup>
-        <Field data-invalid={Boolean(errors.session)}>
-          <FieldLabel htmlFor={`${id}-session`}>{t('accounts.record.session')}</FieldLabel>
-          <Input
-            {...register('session')}
-            id={`${id}-session`}
-            inputMode="decimal"
-            aria-invalid={Boolean(errors.session)}
-            disabled={isPending}
-          />
-          <FieldError errors={[errors.session]} />
-        </Field>
+        {!weeklyOnly && (
+          <Field data-invalid={Boolean(errors.session)}>
+            <FieldLabel htmlFor={`${id}-session`}>{t('accounts.record.session')}</FieldLabel>
+            <Input
+              {...register('session')}
+              id={`${id}-session`}
+              inputMode="decimal"
+              aria-invalid={Boolean(errors.session)}
+              disabled={isPending}
+            />
+            <FieldError errors={[errors.session]} />
+          </Field>
+        )}
         <Field data-invalid={Boolean(errors.weekly)}>
           <FieldLabel htmlFor={`${id}-weekly`}>{t('accounts.record.weekly')}</FieldLabel>
           <Input

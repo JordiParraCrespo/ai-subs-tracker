@@ -357,6 +357,25 @@ test('a Google AI Ultra plan is added by hand at its list price, with no automat
   await api.dispose();
 });
 
+test('a Google AI Plus plan, weekly only, is not asked for a 5-hour figure', async ({ page }) => {
+  const { user, api } = await provisionedUser('geminiplus');
+  const created = await api.post(`${API_URL}/api/v1/accounts`, {
+    data: { provider: 'gemini', label: 'Gemini plus', planId: 'gemini-plus' },
+  });
+  expect(created.ok()).toBe(true);
+  await signInAs(page, user);
+
+  await page.goto('/accounts/gemini');
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await expect(page.getByLabel('Weekly allowance used (%)')).toBeVisible();
+  await expect(page.getByLabel('5-hour window used (%)')).toHaveCount(0);
+  await page.getByLabel('Weekly allowance used (%)').fill('30');
+  await page.getByRole('button', { name: 'Record', exact: true }).last().click();
+  await expect(page.getByText('Usage recorded')).toBeVisible();
+
+  await api.dispose();
+});
+
 test('a GLM plan read from its unofficial endpoint says so, and the reader is the desktop app’s', async ({
   page,
 }) => {

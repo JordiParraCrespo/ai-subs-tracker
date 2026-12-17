@@ -19,6 +19,17 @@ const zai = () =>
     renewalDay: null,
   });
 
+const geminiPlus = () =>
+  AccountEntity.addManual('a1', {
+    userId: 'user-1',
+    provider: 'gemini',
+    label: 'Gemini',
+    email: null,
+    planId: 'gemini-plus',
+    monthlyPriceCents: null,
+    renewalDay: null,
+  });
+
 const codex = () =>
   AccountEntity.register('c1', {
     userId: 'user-1',
@@ -71,6 +82,17 @@ describe('RecordAccountUsageCommandHandler', () => {
       ['weekly', 55],
     ]);
     expect(snapshot.windows[1]?.resetsAt).toBe('2026-11-09T08:00:00.000Z');
+  });
+
+  // Regression: Google AI Plus has a weekly limit only; a 5-hour reading
+  // stored for it would let Tokenmaxx skip an account with weekly room left.
+  it('keeps no 5-hour reading for a weekly-only plan', async () => {
+    const { usage, handler } = setup(geminiPlus());
+
+    await handler.execute(new RecordAccountUsageCommand(reading));
+
+    const [, snapshot] = usage.recordSnapshot.mock.calls[0] as [string, UsageSnapshot];
+    expect(snapshot.windows.map((w) => [w.kind, w.utilization])).toEqual([['weekly', 55]]);
   });
 
   // A typed reading on a collected login would be overwritten by the next
