@@ -5,10 +5,11 @@ import { userAdditionalFields } from '@flama/auth';
 import { DESKTOP_RENDERER_ORIGIN, LEGACY_DESKTOP_RENDERER_ORIGIN } from '@flama/shared/desktop';
 import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
-import { admin, bearer, twoFactor } from 'better-auth/plugins';
+import { admin, bearer, oneTimeToken, twoFactor } from 'better-auth/plugins';
 import { adminAc, defaultAc, userAc } from 'better-auth/plugins/admin/access';
 import { Pool } from 'pg';
 import { orUndefined } from '../../config/env';
+import { type DesktopSignInApi, desktopSignIn } from './desktop-sign-in.config';
 import { browserLinkFor } from './email-link.util';
 import { emailQueue, enqueueEmailBestEffort } from './email-queue.util';
 import { accountLinking, socialProviders } from './oauth-providers.config';
@@ -273,10 +274,25 @@ export const auth = betterAuth({
     // credential so the organization/admin façades — which resolve the caller
     // through Better Auth — keep working for API tokens.
     bearer(),
+    // Social sign-in for the desktop app, which runs the provider round-trip
+    // in the person's own browser and is handed the session through a
+    // single-use token (see `desktop-sign-in.config.ts`). Only the API mints
+    // those tokens, on the plugin's `complete` step; the desktop app redeems
+    // one at `POST /one-time-token/verify`.
+    oneTimeToken({ disableClientRequest: true }),
+    desktopSignIn(authApi),
   ],
 });
 
 export type Auth = typeof auth;
+
+/**
+ * The instance's own API, for the desktop sign-in plugin that is part of it.
+ * Typed by what the plugin calls, so `auth`'s type does not depend on itself.
+ */
+function authApi(): DesktopSignInApi {
+  return auth.api;
+}
 
 /**
  * Release everything importing this module holds open.

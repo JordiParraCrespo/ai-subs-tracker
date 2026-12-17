@@ -1,6 +1,8 @@
 import {
   type AddLoginOptions,
   type AddLoginResult,
+  type BrowserSignInIntent,
+  type BrowserSignInResult,
   type CollectorStatus,
   type ConnectUsageReaderResult,
   DESKTOP_CHANNELS,
@@ -24,6 +26,8 @@ import {
   parseLoginCode,
   parseProvider,
   parseReaderProvider,
+  parseSignInIntent,
+  parseSocialProvider,
   parseToken,
 } from './ipc-validation';
 import type { Locale } from './locale';
@@ -38,6 +42,7 @@ import type { Locale } from './locale';
 export interface DesktopServices {
   getToken(): Promise<string | null>;
   setToken(token: string | null): Promise<void>;
+  signInWithBrowser(provider: string, intent: BrowserSignInIntent): Promise<BrowserSignInResult>;
   collectorStatus(): CollectorStatus;
   collectorRefresh(): Promise<CollectorStatus>;
   addLogin(provider: LocalProviderId, options: AddLoginOptions): Promise<AddLoginResult>;
@@ -71,6 +76,8 @@ export function ipcHandlers(services: DesktopServices): Record<string, Handler> 
   return {
     [DESKTOP_CHANNELS.authGetToken]: () => services.getToken(),
     [DESKTOP_CHANNELS.authSetToken]: (token) => services.setToken(parseToken(token)),
+    [DESKTOP_CHANNELS.authSignInWithBrowser]: (provider, intent) =>
+      services.signInWithBrowser(parseSocialProvider(provider), parseSignInIntent(intent)),
     [DESKTOP_CHANNELS.collectorStatus]: () => services.collectorStatus(),
     [DESKTOP_CHANNELS.collectorRefresh]: () => services.collectorRefresh(),
     [DESKTOP_CHANNELS.accountsAddLogin]: (provider, options) =>

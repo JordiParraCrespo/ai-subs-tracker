@@ -117,6 +117,30 @@ export const webAuthClient: IAuthClient = {
 
   async signInSocial(provider, intent = 'sign-in') {
     const url = (path: string) => new URL(path, window.location.origin).toString();
+    // Where a failed round-trip reports itself: the screen it started from.
+    const errorScreen = intent === 'sign-up' ? '/register' : '/login';
+
+    if (desktop) {
+      // The provider will not sign anyone in inside the app's window, so the
+      // desktop shell runs the round-trip in the person's own browser and
+      // hands back a single-use token, which becomes this app's bearer token
+      // here (`set-auth-token`, kept by `onSuccess` above).
+      const result = await desktop.auth.signInWithBrowser(provider, intent);
+      if ('error' in result) {
+        // Replaced by a newer attempt, which reports for both.
+        if (result.error === 'cancelled') return;
+        window.location.assign(url(`${errorScreen}?error=${encodeURIComponent(result.error)}`));
+        return;
+      }
+      unwrap(
+        await authClient.$fetch('/one-time-token/verify', {
+          method: 'POST',
+          body: { token: result.token },
+        }),
+      );
+      window.location.assign(url('/dashboard'));
+      return;
+    }
 
     // Redirects the browser to the provider and back to /dashboard — but only
     // when the call to start the round-trip succeeds. It is the one method
@@ -130,7 +154,7 @@ export const webAuthClient: IAuthClient = {
         // it has to land on the screen the person actually started from —
         // otherwise a rejected sign-up reports itself on the login screen,
         // which would then bounce them back to register in a loop.
-        errorCallbackURL: url(intent === 'sign-up' ? '/register' : '/login'),
+        errorCallbackURL: url(errorScreen),
         // The API refuses a provider identity that has no account here
         // (`disableImplicitSignUp`), and this flag is the only thing that lifts
         // that refusal. Only the register screen sets it: pressing a provider's

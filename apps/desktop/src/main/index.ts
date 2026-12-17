@@ -25,6 +25,7 @@ import {
 import { autoUpdater } from 'electron-updater';
 import { type LoginHandle, loginShellPath, startLogin, syncAfterLogin } from './add-login';
 import { postReading, postSync, type SyncedAccount } from './api-client';
+import { type BrowserSignIn, startBrowserSignIn } from './browser-sign-in';
 import { Collector, type Timers } from './collector';
 import { resolveConfig } from './config';
 import { registerIpc } from './ipc';
@@ -38,7 +39,7 @@ import {
   uninstallLiveFeed,
 } from './live-feed';
 import { buildSyncInput, type LocalAccount, readLocalAccounts, sinceDayFor } from './local-logins';
-import { resolveLocale } from './locale';
+import { browserSignInPage, resolveLocale } from './locale';
 import { pointerTargets, readPointer, writePointer } from './pointers';
 import { runRefresh } from './renew-login';
 import {
@@ -418,6 +419,8 @@ async function main(): Promise<void> {
   const preferred = app.getPreferredSystemLanguages();
   const systemLocales = preferred.length > 0 ? preferred : [app.getLocale()];
   let shownLocale = resolveLocale(systemLocales);
+  // The one social sign-in waiting on the browser; a new one replaces it.
+  let browserSignIn: BrowserSignIn | null = null;
 
   const openWindow = () => {
     const created = createMainWindow(
@@ -439,6 +442,20 @@ async function main(): Promise<void> {
     ipcMain,
     {
       getToken: () => tokens.get(),
+      async signInWithBrowser(provider, intent) {
+        browserSignIn?.cancel();
+        const attempt = startBrowserSignIn(provider, intent, {
+          apiUrl: config.apiUrl,
+          openExternal: (url) => shell.openExternal(url),
+          page: (outcome) => browserSignInPage(shownLocale, outcome),
+        });
+        browserSignIn = attempt;
+        const result = await attempt.result;
+        if (browserSignIn === attempt) browserSignIn = null;
+        // The person is in the browser; bring them back to where it continues.
+        if (!('error' in result && result.error === 'cancelled')) showWindow();
+        return result;
+      },
       async setToken(token) {
         const previous = await tokens.get();
         await tokens.set(token);

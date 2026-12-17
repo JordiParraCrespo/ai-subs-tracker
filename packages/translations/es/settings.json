@@ -37,7 +37,7 @@
     "dialogDescription": "Tu contraseña, la verificación en dos pasos y dónde tienes la sesión iniciada.",
     "password": "Contraseña",
     "passwordSub": "La usas con tu correo para iniciar sesión",
-    "noPassword": "Inicias sesión con Google o GitHub",
+    "noPassword": "Inicias sesión con Google",
     "change": "Cambiar",
     "twoFactor": "Verificación en dos pasos",
     "twoFactorOff": "Pide un código de tu móvil al iniciar sesión",

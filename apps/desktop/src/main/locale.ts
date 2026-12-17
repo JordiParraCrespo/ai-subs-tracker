@@ -46,3 +46,14 @@ export function trayTranslator(locale: Locale): Translate {
   const tray = catalogs[locale].tray;
   return (key, values = {}) => fill(tray[key], values);
 }
+
+/** The page the browser is left on after a sign-in there, in `locale`. */
+export function browserSignInPage(
+  locale: Locale,
+  outcome: 'signed-in' | 'failed',
+): { title: string; body: string } {
+  const copy = catalogs[locale].browserSignIn;
+  return outcome === 'signed-in'
+    ? { title: copy.signedIn, body: copy.signedInBody }
+    : { title: copy.failed, body: copy.failedBody };
+}

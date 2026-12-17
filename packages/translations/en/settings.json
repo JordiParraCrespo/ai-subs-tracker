@@ -37,7 +37,7 @@
     "dialogDescription": "Your password, two-factor and where you’re signed in.",
     "password": "Password",
     "passwordSub": "Used with your email to sign in",
-    "noPassword": "You sign in through Google or GitHub",
+    "noPassword": "You sign in through Google",
     "change": "Change",
     "twoFactor": "Two-factor authentication",
     "twoFactorOff": "Add a code from your phone when you sign in",

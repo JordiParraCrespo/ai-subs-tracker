@@ -9,5 +9,11 @@
     "open": "Abrir ResetOwl",
     "quit": "Salir",
     "restartToUpdate": "Reiniciar para actualizar a {{version}}"
+  },
+  "browserSignIn": {
+    "signedIn": "Has iniciado sesión",
+    "signedInBody": "Vuelve a ResetOwl. Puedes cerrar esta pestaña.",
+    "failed": "No se completó el inicio de sesión",
+    "failedBody": "Vuelve a ResetOwl para ver el motivo e intentarlo de nuevo. Puedes cerrar esta pestaña."
   }
 }

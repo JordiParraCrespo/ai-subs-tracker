@@ -1,5 +1,9 @@
 import type { BetterAuthOptions } from 'better-auth';
 import type { SocialProviders } from 'better-auth/social-providers';
+// flama:begin oauth
+
+import { readOAuthConfig } from '../../config/oauth.config';
+// flama:end oauth
 
 /**
  * Splits a provider-supplied display name into first/last name parts so that
@@ -40,6 +44,22 @@ export const signInPolicy = {
  * `signInPolicy`, and each only once this deployment has those credentials.
  */
 export const socialProviders: SocialProviders = {};
+// flama:begin oauth
+
+interface Credentials {
+  clientId?: string;
+  clientSecret?: string;
+}
+
+const configured = (credentials: Credentials): credentials is Required<Credentials> =>
+  Boolean(credentials.clientId && credentials.clientSecret);
+
+// Google, once both halves of its credentials are set, so an unconfigured
+// provider is simply not offered. Better Auth derives its callback URL as
+// `${BETTER_AUTH_URL}/api/auth/callback/google`.
+const { google } = readOAuthConfig();
+if (configured(google)) socialProviders.google = { ...google, ...signInPolicy };
+// flama:end oauth
 
 /**
  * How a provider's identity joins an account that already has its address,

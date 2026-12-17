@@ -5,6 +5,10 @@ import { emailConfig } from './email.config';
 import { healthConfig } from './health.config';
 import { redisConfig } from './redis.config';
 import { storageConfig } from './storage.config';
+// flama:begin oauth
+
+import { oauthConfig } from './oauth.config';
+// flama:end oauth
 // flama:plugins api-config-imports
 
 /**
@@ -19,5 +23,8 @@ export const configs = [
   emailConfig,
   cloudflareEmailConfig,
   storageConfig,
+  // flama:begin oauth
+  oauthConfig,
+  // flama:end oauth
   // flama:plugins api-config
 ];
