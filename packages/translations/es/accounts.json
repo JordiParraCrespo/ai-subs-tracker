@@ -247,6 +247,7 @@
     "usage": "Uso",
     "record": "Registrar",
     "subManual": "Suscripciones que sigues a mano: registra su uso, o léelo automáticamente en la app de escritorio, para ordenarlas",
+    "subRecorded": "Suscripciones que sigues a mano: registra su uso para ordenarlas",
     "automatic": "Lectura automática",
     "readerOff": "Activar",
     "readerOn": "Activada",
@@ -500,6 +501,8 @@
     "failed": "No se completó el inicio de sesión.",
     "manual": {
       "title": "Añadir un {{name}} Coding Plan",
+      "titlePlan": "Añadir un plan de {{name}}",
+      "descriptionRecorded": "{{name}} no documenta ninguna API de uso, así que ResetOwl sigue este plan con lo que introduces: aquí su precio y día de cobro, y su uso cuando lo registres.",
       "description": "{{name}} no documenta ninguna API de uso, así que ResetOwl sigue este plan con lo que introduces: aquí su precio y día de cobro, y su uso cuando lo registres. Una vez añadido, la app de escritorio también puede leer el uso automáticamente.",
       "label": "Nombre",
       "labelPlaceholder": "p. ej. Proyecto personal",

@@ -317,6 +317,46 @@ test('a Z.AI Coding Plan is added by hand and its usage recorded', async ({ page
   await api.dispose();
 });
 
+test('a Google AI Ultra plan is added by hand at its list price, with no automatic reading', async ({
+  page,
+}) => {
+  const { user, api } = await provisionedUser('geminiadd');
+  await syncTwoAccounts(api);
+  await signInAs(page, user);
+
+  await page.goto('/accounts');
+  await page.getByRole('button', { name: 'Add subscription' }).click();
+  await page.getByRole('button', { name: /^GA Google AI\b/ }).click();
+  await expect(page.getByText('Add a Google AI plan')).toBeVisible();
+  // Google documents no usage API and ResetOwl has no reader for it.
+  await expect(page.getByText('No API key needed')).toHaveCount(0);
+
+  await page.getByLabel('Name', { exact: true }).fill('Gemini work');
+  await page.locator('#add-manual-account-plan').click();
+  await page.getByRole('option', { name: /^Ultra 20x/ }).click();
+  await expect(page.getByPlaceholder('List price: $200')).toBeVisible();
+  await page.getByRole('button', { name: 'Add subscription' }).last().click();
+  await expect(page.getByText('Subscription added')).toBeVisible();
+
+  await reloadFromServer(page);
+  await page.goto('/accounts/gemini');
+  await expect(page.getByText('record their usage to rank them')).toBeVisible();
+  await expect(page.getByText('Gemini work').first()).toBeVisible();
+  await expect(page.getByText('Automatic reading')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await page.getByLabel('5-hour window used (%)').fill('20');
+  await page.getByLabel('Weekly allowance used (%)').fill('40');
+  await page.getByRole('button', { name: 'Record', exact: true }).last().click();
+  await expect(page.getByText('Usage recorded')).toBeVisible();
+
+  await reloadFromServer(page);
+  await page.goto('/accounts');
+  await expect(page.getByText('Google AI · Ultra 20x').first()).toBeVisible();
+
+  await api.dispose();
+});
+
 test('a GLM plan read from its unofficial endpoint says so, and the reader is the desktop app’s', async ({
   page,
 }) => {

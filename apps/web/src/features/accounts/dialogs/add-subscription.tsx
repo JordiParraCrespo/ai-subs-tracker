@@ -17,6 +17,7 @@ import {
   type LocalProviderId,
   type ManualProviderId,
   type ProviderId,
+  unofficialUsageReader,
 } from '@flama/shared/subscriptions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -162,10 +163,18 @@ export function AddSubscriptionDialog({
         <>
           <DsModalHeader
             closeLabel={t('common.close')}
-            title={t('accounts.add.manual.title', { name: PROVIDER_NAMES[step.provider] })}
-            description={t('accounts.add.manual.description', {
-              name: PROVIDER_NAMES[step.provider],
-            })}
+            title={t(
+              unofficialUsageReader(step.provider)
+                ? 'accounts.add.manual.title'
+                : 'accounts.add.manual.titlePlan',
+              { name: PROVIDER_NAMES[step.provider] },
+            )}
+            description={t(
+              unofficialUsageReader(step.provider)
+                ? 'accounts.add.manual.description'
+                : 'accounts.add.manual.descriptionRecorded',
+              { name: PROVIDER_NAMES[step.provider] },
+            )}
           />
           <DsModalBody>
             {create.error && (
@@ -182,9 +191,11 @@ export function AddSubscriptionDialog({
               isPending={create.isPending}
               onSubmit={(values) => create.mutate(toCreateInput(step.provider, values))}
             />
-            <p className="ds-t-sub m-0">
-              {t('accounts.add.manual.noKey', { name: PROVIDER_NAMES[step.provider] })}
-            </p>
+            {unofficialUsageReader(step.provider) && (
+              <p className="ds-t-sub m-0">
+                {t('accounts.add.manual.noKey', { name: PROVIDER_NAMES[step.provider] })}
+              </p>
+            )}
           </DsModalBody>
           <DsModalFooter
             start={
