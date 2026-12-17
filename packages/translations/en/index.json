@@ -1011,6 +1011,12 @@
       "open": "Open ResetOwl",
       "quit": "Quit",
       "restartToUpdate": "Restart to update to {{version}}"
+    },
+    "browserSignIn": {
+      "signedIn": "You're signed in",
+      "signedInBody": "Go back to ResetOwl. You can close this tab.",
+      "failed": "Sign-in didn't finish",
+      "failedBody": "Go back to ResetOwl to see why and try again. You can close this tab."
     }
   },
   "extension": {
@@ -1438,7 +1444,7 @@
       "dialogDescription": "Your password, two-factor and where you’re signed in.",
       "password": "Password",
       "passwordSub": "Used with your email to sign in",
-      "noPassword": "You sign in through Google or GitHub",
+      "noPassword": "You sign in through Google",
       "change": "Change",
       "twoFactor": "Two-factor authentication",
       "twoFactorOff": "Add a code from your phone when you sign in",

@@ -166,6 +166,17 @@ export interface UpdateState {
   updatedFrom: string | null;
 }
 
+/** Which social button started a browser sign-in: only `sign-up` may create an account. */
+export type BrowserSignInIntent = 'sign-in' | 'sign-up';
+
+/**
+ * How a social sign-in in the system browser ended: a single-use token the
+ * screens redeem at `POST /api/auth/one-time-token/verify`, or Better Auth's
+ * error code (`signup_disabled`, `account_not_linked`, …), `cancelled` when
+ * another attempt replaced this one, or `timeout`.
+ */
+export type BrowserSignInResult = { token: string } | { error: string };
+
 export interface DesktopBridge {
   version: string;
   platform: string;
@@ -186,6 +197,12 @@ export interface DesktopBridge {
     getToken(): Promise<string | null>;
     /** Stores (or clears, with null) the API session token, encrypted at rest. */
     setToken(token: string | null): Promise<void>;
+    /**
+     * Runs a social sign-in in the person's own browser, where the provider
+     * allows it, and resolves when the browser comes back to the app (on a
+     * loopback port this attempt alone listens on). One attempt at a time.
+     */
+    signInWithBrowser(provider: string, intent: BrowserSignInIntent): Promise<BrowserSignInResult>;
   };
   collector: {
     status(): Promise<CollectorStatus>;
@@ -271,10 +288,21 @@ export const DESKTOP_RENDERER_ORIGIN = 'app://resetowl';
  */
 export const LEGACY_DESKTOP_RENDERER_ORIGIN = 'app://subtrack';
 
+/**
+ * Where a social sign-in in the system browser starts, on the API, and the
+ * path of the loopback address (`http://127.0.0.1:<port>`) the API sends the
+ * browser back to when it is over.
+ */
+export const DESKTOP_BROWSER_SIGN_IN = {
+  startPath: '/api/auth/desktop/sign-in/start',
+  loopbackPath: '/resetowl/sign-in',
+} as const;
+
 /** IPC channel names, `resetowl:<area>:<verb>`. */
 export const DESKTOP_CHANNELS = {
   authGetToken: 'resetowl:auth:get-token',
   authSetToken: 'resetowl:auth:set-token',
+  authSignInWithBrowser: 'resetowl:auth:sign-in-with-browser',
   collectorStatus: 'resetowl:collector:status',
   collectorRefresh: 'resetowl:collector:refresh',
   collectorChanged: 'resetowl:collector:changed',

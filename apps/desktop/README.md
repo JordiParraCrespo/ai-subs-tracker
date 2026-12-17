@@ -26,6 +26,7 @@ terminal follow the account marked active.
   | `config.ts` | API URL, renderer URL, ResetOwl's user agent, run mode, CSP |
   | `window.ts`, `renderer-files.ts` | the `app://resetowl/` scheme (SPA fallback, CSP on HTML), the window and its navigation guards |
   | `token-store.ts` | the API session token, `safeStorage`-encrypted in `userData/session.bin` |
+  | `browser-sign-in.ts` | Google sign-in in the system browser: a one-attempt loopback listener on `127.0.0.1` that the API sends back a single-use token to (`desktop-sign-in.config.ts` in the API) |
   | `local-logins.ts` | reads every login (`@flama/usage-providers`), builds `SyncAccountsInput` |
   | `api-client.ts` | `POST /api/v1/accounts/sync`, and `POST /api/v1/accounts/:id/readings` for the usage readers |
   | `usage-readers.ts` | the opt-in unofficial usage readers (Z.AI, BigModel): each pasted Coding Plan key `safeStorage`-encrypted in `userData/usage-readers.json`, read at most every 5 min after a sync, sent only to its vendor |

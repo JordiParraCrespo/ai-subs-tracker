@@ -18,6 +18,10 @@ type CapabilityCheck = (config: ConfigService) => boolean;
  * boot loudly in their config schemas.
  */
 export const CAPABILITIES = {
+  // flama:begin oauth
+  google_oauth: (config: ConfigService) =>
+    Boolean(config.get('oauth.google.clientId') && config.get('oauth.google.clientSecret')),
+  // flama:end oauth
   // flama:plugins capabilities
 } satisfies Record<string, CapabilityCheck>;
 

@@ -31,6 +31,9 @@ export const SECRET_NAMES: readonly string[] = [
   'BETTER_AUTH_SECRET',
   'CLOUDFLARE_EMAIL_TOKEN',
   'DB_PASSWORD',
+  // flama:begin oauth
+  'GOOGLE_CLIENT_SECRET',
+  // flama:end oauth
   'METRICS_TOKEN',
   'REDIS_PASSWORD',
   'SEED_ADMIN_PASSWORD',

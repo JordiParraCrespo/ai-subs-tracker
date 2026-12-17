@@ -9,5 +9,11 @@
     "open": "Open ResetOwl",
     "quit": "Quit",
     "restartToUpdate": "Restart to update to {{version}}"
+  },
+  "browserSignIn": {
+    "signedIn": "You're signed in",
+    "signedInBody": "Go back to ResetOwl. You can close this tab.",
+    "failed": "Sign-in didn't finish",
+    "failedBody": "Go back to ResetOwl to see why and try again. You can close this tab."
   }
 }

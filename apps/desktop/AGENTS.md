@@ -49,6 +49,11 @@
   and only between the markers; `settings.json` only when it has no
   `statusLine`, and the line is removed only when it is ours. Never replace
   someone else's configuration.
+- **Social sign-in runs in the system browser**, never in the window (the
+  provider refuses embedded browsers, and the window may not leave its
+  origin). `browser-sign-in.ts` listens on `127.0.0.1` for one attempt, takes
+  only the answer carrying its nonce, and hands the screens a single-use
+  token; the session token never travels in a URL.
 - The window: `contextIsolation`, `sandbox`, no `nodeIntegration`, no
   `window.open`, no navigation off the renderer origin (http(s) opens in the
   browser). IPC answers only the app's window on the renderer origin.

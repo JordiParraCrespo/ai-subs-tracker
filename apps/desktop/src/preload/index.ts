@@ -58,6 +58,8 @@ const bridge: DesktopBridge = {
   auth: {
     getToken: () => invoke(DESKTOP_CHANNELS.authGetToken),
     setToken: (token) => invoke(DESKTOP_CHANNELS.authSetToken, token),
+    signInWithBrowser: (provider, intent) =>
+      invoke(DESKTOP_CHANNELS.authSignInWithBrowser, provider, intent),
   },
   collector: {
     status: () => invoke(DESKTOP_CHANNELS.collectorStatus),

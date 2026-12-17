@@ -90,6 +90,14 @@ These are done for `resetowl`; they are here for a new server.
    `/srv/secrets/cloudflare_email_token` (mode 444). The compose file mounts
    it whatever `EMAIL_PROVIDER` says, so the file must exist; with
    `EMAIL_PROVIDER=console` it may be empty.
+<!-- flama:begin oauth -->
+6. Google sign-in. Create an OAuth client in Google Cloud (Web application)
+   with the redirect URI `${BETTER_AUTH_URL}/api/auth/callback/google`, put its
+   client id in `.env` as `GOOGLE_CLIENT_ID`, and write its client secret to
+   `/srv/secrets/google_client_secret` (mode 444), never to `.env`. The compose
+   file mounts it either way, so the file must exist; left empty, Google
+   sign-in stays off.
+<!-- flama:end oauth -->
 
 ### Each deploy
 

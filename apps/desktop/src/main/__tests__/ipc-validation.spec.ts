@@ -20,6 +20,7 @@ function services(): DesktopServices {
   return {
     getToken: vi.fn(async () => null),
     setToken: vi.fn(async () => undefined),
+    signInWithBrowser: vi.fn(async () => ({ token: 't' })),
     collectorStatus: vi.fn(() => ({
       phase: 'idle' as const,
       lastRunAt: null,
@@ -179,6 +180,19 @@ describe('IPC handlers', () => {
     expect(() => h[DESKTOP_CHANNELS.accountsActivate]?.('codex', 'x'.repeat(201))).toThrow();
     await h[DESKTOP_CHANNELS.accountsActivate]?.('codex', 'acc-1');
     expect(s.activate).toHaveBeenCalledWith('codex', 'acc-1');
+    for (const [provider, intent] of [
+      ['Google', 'sign-in'],
+      ['google', 'register'],
+      ['../x', 'sign-in'],
+      [null, 'sign-up'],
+    ]) {
+      expect(() => h[DESKTOP_CHANNELS.authSignInWithBrowser]?.(provider, intent)).toThrow(
+        IpcArgumentError,
+      );
+    }
+    expect(s.signInWithBrowser).not.toHaveBeenCalled();
+    await h[DESKTOP_CHANNELS.authSignInWithBrowser]?.('google', 'sign-up');
+    expect(s.signInWithBrowser).toHaveBeenCalledWith('google', 'sign-up');
     expect(() => h[DESKTOP_CHANNELS.openExternal]?.('file:///etc/passwd')).toThrow();
     expect(s.openExternal).not.toHaveBeenCalled();
     for (const bad of ['true', 1, null, undefined]) {

@@ -1,5 +1,5 @@
 import { isAbsolute } from 'node:path';
-import type { AddLoginOptions } from '@flama/shared/desktop';
+import type { AddLoginOptions, BrowserSignInIntent } from '@flama/shared/desktop';
 import {
   LOCAL_PROVIDER_IDS,
   type LocalProviderId,
@@ -92,6 +92,19 @@ export function parseBoundedString(value: unknown, max: number, what = 'value'):
 /** A switch's new position: a boolean, nothing else. */
 export function parseBoolean(value: unknown, what = 'value'): boolean {
   if (typeof value !== 'boolean') throw new IpcArgumentError(`Invalid ${what}.`);
+  return value;
+}
+
+/** A Better Auth social provider id (`google`); the API refuses one it does not run. */
+export function parseSocialProvider(value: unknown): string {
+  if (typeof value !== 'string' || !/^[a-z0-9-]{1,32}$/.test(value)) {
+    throw new IpcArgumentError('Invalid sign-in provider.');
+  }
+  return value;
+}
+
+export function parseSignInIntent(value: unknown): BrowserSignInIntent {
+  if (value !== 'sign-in' && value !== 'sign-up') throw new IpcArgumentError('Invalid intent.');
   return value;
 }
 
