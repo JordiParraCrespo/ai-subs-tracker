@@ -55,8 +55,13 @@ billing are available as Flama plugins (see [Plugins](#plugins)).
   read by the desktop app with the person's own key, which stays encrypted on
   the machine and goes only to that vendor. Its readings carry the source
   `unofficial`, the screens say so, they lapse like hand-typed ones, and
-  recording by hand stays the fallback. Adding another such reader is a
-  product decision, not a code one.
+  recording by hand stays the fallback. A manual provider listed in
+  `CLI_USAGE_READERS` (Google AI, through Antigravity CLI's documented
+  `agy usage --json`) is read instead by running the vendor's own CLI on the
+  machine, with no key: the CLI reads its own login, which ResetOwl never
+  touches, and holds one per machine, so one account at a time is linked to
+  it. Those readings carry the source `cli`. Adding another reader of either
+  kind is a product decision, not a code one.
 - **The desktop bridge** (`window.resetowl`, typed in
   `packages/shared/src/desktop/bridge.ts`) is the only way the screens reach
   the machine; in a browser it is absent and local features are not offered.

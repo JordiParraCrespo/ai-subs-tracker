@@ -1,10 +1,12 @@
 import { isAbsolute } from 'node:path';
 import type { AddLoginOptions } from '@flama/shared/desktop';
 import {
+  CLI_USAGE_READERS,
   LOCAL_PROVIDER_IDS,
   type LocalProviderId,
   type ManualProviderId,
   UNOFFICIAL_USAGE_READERS,
+  usageReaderKind,
 } from '@flama/shared/subscriptions';
 import { type Locale, resolveLocale } from './locale';
 
@@ -58,12 +60,30 @@ export function parseAddLoginOptions(value: unknown): AddLoginOptions {
   return options;
 }
 
-/** A hand-tracked provider whose usage can be read with a key (Z.AI, BigModel). */
+/**
+ * A hand-tracked provider whose usage the desktop app can read: with a key
+ * (Z.AI, BigModel) or through its vendor's CLI (Google AI).
+ */
 export function parseReaderProvider(value: unknown): ManualProviderId {
-  if (typeof value === 'string' && Object.hasOwn(UNOFFICIAL_USAGE_READERS, value)) {
+  if (
+    typeof value === 'string' &&
+    (Object.hasOwn(UNOFFICIAL_USAGE_READERS, value) || Object.hasOwn(CLI_USAGE_READERS, value))
+  ) {
     return value as ManualProviderId;
   }
   throw new IpcArgumentError('Unknown provider.');
+}
+
+/**
+ * The key a reader is turned on with: a pasted key for a `key` reader, and
+ * nothing at all for a `cli` one, which reads the vendor CLI's own login.
+ */
+export function parseReaderKey(provider: ManualProviderId, value: unknown): string | null {
+  if (usageReaderKind(provider) === 'cli') {
+    if (value !== null && value !== undefined) throw new IpcArgumentError('No key is needed.');
+    return null;
+  }
+  return parseApiKey(value);
 }
 
 /** A ResetOwl account id: a UUID, the only thing a key is filed under. */

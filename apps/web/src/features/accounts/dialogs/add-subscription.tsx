@@ -169,12 +169,9 @@ export function AddSubscriptionDialog({
                 : 'accounts.add.manual.titlePlan',
               { name: PROVIDER_NAMES[step.provider] },
             )}
-            description={t(
-              unofficialUsageReader(step.provider)
-                ? 'accounts.add.manual.description'
-                : 'accounts.add.manual.descriptionRecorded',
-              { name: PROVIDER_NAMES[step.provider] },
-            )}
+            description={t('accounts.add.manual.description', {
+              name: PROVIDER_NAMES[step.provider],
+            })}
           />
           <DsModalBody>
             {create.error && (

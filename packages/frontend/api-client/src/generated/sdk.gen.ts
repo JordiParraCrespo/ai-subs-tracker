@@ -305,9 +305,9 @@ export const recordAccountUsage = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Store a reading the desktop app took from a vendor’s unofficial usage endpoint
+ * Store a reading the desktop app took for a hand-tracked subscription
  *
- * For a hand-tracked GLM Coding Plan (Z.AI, BigModel) whose owner turned on automatic reading in the desktop app. Limit windows with the vendor’s own resets, and the tier it named; never a key. Stored with the source `unofficial`.
+ * For a hand-tracked subscription whose owner turned on automatic reading in the desktop app: a GLM Coding Plan (Z.AI, BigModel) read from the vendor’s unofficial usage endpoint with the person’s key, stored with the source `unofficial`, or a Google AI plan read with Antigravity CLI’s documented `agy usage` command, stored with the source `cli`. Limit windows with the vendor’s own resets, and the tier it named; never a key or a login.
  */
 export const reportUsageReading = <ThrowOnError extends boolean = false>(options: Options<ReportUsageReadingData, ThrowOnError>): RequestResult<ReportUsageReadingResponses, ReportUsageReadingErrors, ThrowOnError> => (options.client ?? client).post<ReportUsageReadingResponses, ReportUsageReadingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

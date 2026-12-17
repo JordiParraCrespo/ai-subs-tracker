@@ -20,6 +20,17 @@ const bigmodel = () =>
     renewalDay: null,
   });
 
+const gemini = () =>
+  AccountEntity.addManual('a1', {
+    userId: 'user-1',
+    provider: 'gemini',
+    label: 'Gemini',
+    email: null,
+    planId: 'gemini-ultra-20x',
+    monthlyPriceCents: null,
+    renewalDay: null,
+  });
+
 const codex = () =>
   AccountEntity.register('c1', {
     userId: 'user-1',
@@ -87,9 +98,21 @@ describe('ReportUsageReadingCommandHandler', () => {
     expect(saved.plan?.id).toBe('bigmodel-pro');
   });
 
-  // Only a provider with an unofficial reader takes one: a collected login
+  // A Google AI reading comes from `agy usage`, Google's own documented
+  // command: stored as `cli`, never as an unofficial endpoint's.
+  it('stores a Google AI reading with the CLI source, whatever the desktop sent', async () => {
+    const { usage, handler } = setup(gemini());
+
+    await handler.execute(new ReportUsageReadingCommand({ ...reading, reportedPlan: null }));
+
+    const [, stored] = usage.recordSnapshot.mock.calls[0] as [string, UsageSnapshot];
+    expect(stored.source).toBe('cli');
+    expect(stored.windows).toEqual(snapshot.windows);
+  });
+
+  // Only a provider with a usage reader takes one: a collected login
   // has its own readings, which this would contradict.
-  it('refuses an account with no unofficial reader', async () => {
+  it('refuses an account with no usage reader', async () => {
     const { usage, handler } = setup(codex());
     await expect(
       handler.execute(new ReportUsageReadingCommand({ ...reading, accountId: 'c1' })),

@@ -15,7 +15,6 @@ import {
   MAX_ID_LENGTH,
   parseAccountId,
   parseAddLoginOptions,
-  parseApiKey,
   parseBoolean,
   parseBoundedString,
   parseExternalUrl,
@@ -23,6 +22,7 @@ import {
   parseLocale,
   parseLoginCode,
   parseProvider,
+  parseReaderKey,
   parseReaderProvider,
   parseToken,
 } from './ipc-validation';
@@ -47,7 +47,8 @@ export interface DesktopServices {
   usageReaderConnect(
     accountId: string,
     provider: ManualProviderId,
-    apiKey: string,
+    /** The pasted key, or null for a reader that reads its vendor CLI's own login. */
+    apiKey: string | null,
   ): Promise<ConnectUsageReaderResult>;
   usageReaderDisconnect(accountId: string): Promise<void>;
   shellIntegration(): Promise<ShellIntegration>;
@@ -82,12 +83,14 @@ export function ipcHandlers(services: DesktopServices): Record<string, Handler> 
         parseProvider(provider),
         parseBoundedString(externalId, MAX_ID_LENGTH, 'account id'),
       ),
-    [DESKTOP_CHANNELS.usageReaderConnect]: (accountId, provider, apiKey) =>
-      services.usageReaderConnect(
+    [DESKTOP_CHANNELS.usageReaderConnect]: (accountId, provider, apiKey) => {
+      const reader = parseReaderProvider(provider);
+      return services.usageReaderConnect(
         parseAccountId(accountId),
-        parseReaderProvider(provider),
-        parseApiKey(apiKey),
-      ),
+        reader,
+        parseReaderKey(reader, apiKey),
+      );
+    },
     [DESKTOP_CHANNELS.usageReaderDisconnect]: (accountId) =>
       services.usageReaderDisconnect(parseAccountId(accountId)),
     [DESKTOP_CHANNELS.shellIntegration]: () => services.shellIntegration(),

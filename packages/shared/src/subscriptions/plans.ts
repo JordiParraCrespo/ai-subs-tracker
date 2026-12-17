@@ -50,8 +50,8 @@ export const PROVIDER_LABELS: Record<ProviderId, { name: string; vendor: string 
  *   BigModel is the same plan sold in mainland China by Zhipu, with its own
  *   site, prices and keys. Google AI (Plus, Pro, Ultra) is used for coding
  *   through Antigravity CLI (`agy`), which since 2026-06-18 replaces Gemini
- *   CLI for these plans; its login lives in the OS keyring and Google
- *   documents no usage API, so it is tracked by hand too.
+ *   CLI for these plans; its login lives in the OS keyring, one per machine,
+ *   and Google documents no usage API, so it is tracked by hand too.
  *
  * A manual provider may also have an **unofficial usage reader**
  * (`UNOFFICIAL_USAGE_READERS`): an endpoint the vendor's own tools call but
@@ -103,6 +103,59 @@ export const UNOFFICIAL_USAGE_READERS: Partial<Record<ManualProviderId, Unoffici
 /** The unofficial reader a provider has, if any. */
 export function unofficialUsageReader(id: ProviderId): UnofficialUsageReader | undefined {
   return isManualProvider(id) ? UNOFFICIAL_USAGE_READERS[id] : undefined;
+}
+
+export interface CliUsageReader {
+  /** The vendor's CLI, run from the person's PATH. */
+  command: string;
+  /** Its documented usage command; nothing else is ever passed. */
+  args: readonly string[];
+  /** The CLI's name, for the screens. */
+  name: string;
+  /** The first version that has the usage command. */
+  minVersion: string;
+}
+
+/**
+ * The manual providers whose usage the desktop app can read, opt-in, by
+ * running the vendor's own CLI with a usage command the vendor documents:
+ * Antigravity CLI's `agy usage --json` (antigravity.google/docs/cli/commands/usage,
+ * v1.5.22+), which reads the login `agy` keeps in the OS keyring. ResetOwl
+ * never touches that login and sends no request of its own. `agy` holds one
+ * login per machine, so one Google AI subscription per machine can be linked
+ * to it. Its readings carry the source `cli`, lapse like hand-typed ones, and
+ * recording by hand stays the fallback.
+ */
+export const CLI_USAGE_READERS: Partial<Record<ManualProviderId, CliUsageReader>> = {
+  gemini: {
+    command: 'agy',
+    args: ['usage', '--json'],
+    name: 'Antigravity CLI',
+    minVersion: '1.5.22',
+  },
+};
+
+/** The CLI reader a provider has, if any. */
+export function cliUsageReader(id: ProviderId): CliUsageReader | undefined {
+  return isManualProvider(id) ? CLI_USAGE_READERS[id] : undefined;
+}
+
+/**
+ * How the desktop app can read a hand-tracked provider's usage: with a key
+ * the person pastes (`key`, an unofficial endpoint) or through the vendor's
+ * CLI (`cli`); undefined when it can only be recorded by hand.
+ */
+export type UsageReaderKind = 'key' | 'cli';
+
+export function usageReaderKind(id: ProviderId): UsageReaderKind | undefined {
+  if (unofficialUsageReader(id)) return 'key';
+  if (cliUsageReader(id)) return 'cli';
+  return undefined;
+}
+
+/** The source a reader's readings are stored with. */
+export function usageReaderSource(kind: UsageReaderKind): 'unofficial' | 'cli' {
+  return kind === 'key' ? 'unofficial' : 'cli';
 }
 
 /** Which limit windows a plan meters; a plan without a 5-hour window only has a weekly one. */

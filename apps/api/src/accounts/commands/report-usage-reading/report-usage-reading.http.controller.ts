@@ -42,9 +42,9 @@ export class ReportUsageReadingHttpController {
   @RequireScopes('accounts:write')
   @ApiOperation({
     operationId: 'reportUsageReading',
-    summary: 'Store a reading the desktop app took from a vendor’s unofficial usage endpoint',
+    summary: 'Store a reading the desktop app took for a hand-tracked subscription',
     description:
-      'For a hand-tracked GLM Coding Plan (Z.AI, BigModel) whose owner turned on automatic reading in the desktop app. Limit windows with the vendor’s own resets, and the tier it named; never a key. Stored with the source `unofficial`.',
+      'For a hand-tracked subscription whose owner turned on automatic reading in the desktop app: a GLM Coding Plan (Z.AI, BigModel) read from the vendor’s unofficial usage endpoint with the person’s key, stored with the source `unofficial`, or a Google AI plan read with Antigravity CLI’s documented `agy usage` command, stored with the source `cli`. Limit windows with the vendor’s own resets, and the tier it named; never a key or a login.',
   })
   @ApiResponse({ status: 200, type: AccountResponseDto })
   @ApiProblemResponse({ status: 404, description: 'Account not found', code: 'ACCOUNT_001' })

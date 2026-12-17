@@ -247,12 +247,12 @@
     "usage": "Uso",
     "record": "Registrar",
     "subManual": "Suscripciones que sigues a mano: registra su uso, o léelo automáticamente en la app de escritorio, para ordenarlas",
-    "subRecorded": "Suscripciones que sigues a mano: registra su uso para ordenarlas",
     "automatic": "Lectura automática",
     "readerOff": "Activar",
     "readerOn": "Activada",
     "readerFailing": "No funciona",
     "readUnofficially": "Leído del endpoint de uso no oficial de {{name}}",
+    "readFromCli": "Leído de {{cli}} en este ordenador",
     "planReported": "{{name}} indica {{plan}}",
     "planReview": "Revisar plan"
   },
@@ -502,7 +502,6 @@
     "manual": {
       "title": "Añadir un {{name}} Coding Plan",
       "titlePlan": "Añadir un plan de {{name}}",
-      "descriptionRecorded": "{{name}} no documenta ninguna API de uso, así que ResetOwl sigue este plan con lo que introduces: aquí su precio y día de cobro, y su uso cuando lo registres.",
       "description": "{{name}} no documenta ninguna API de uso, así que ResetOwl sigue este plan con lo que introduces: aquí su precio y día de cobro, y su uso cuando lo registres. Una vez añadido, la app de escritorio también puede leer el uso automáticamente.",
       "label": "Nombre",
       "labelPlaceholder": "p. ej. Proyecto personal",
@@ -550,7 +549,15 @@
     "getKey": "Obtener una clave en {{name}}",
     "turnOn": "Activar",
     "replace": "Cambiar clave",
-    "turnOff": "Desactivar"
+    "turnOff": "Desactivar",
+    "cli": {
+      "description": "Mientras la app de escritorio está abierta, ResetOwl lee los límites semanal y de 5 horas de este plan de {{cli}} en este ordenador cada 10 minutos.",
+      "howTitle": "Lectura a través de {{cli}}",
+      "howText": "ResetOwl ejecuta {{command}} usage --json, como podrías hacer en un terminal, y lee su respuesta. Necesita {{cli}} {{version}} o posterior, con la sesión iniciada en la cuenta de Google que paga este plan. ResetOwl nunca lee ni cambia esa sesión. Google no documenta el formato de la respuesta, así que puede cambiar; cuando cambie, la lectura caduca y vuelves a registrar el uso a mano.",
+      "oneLogin": "{{cli}} guarda una sola sesión por ordenador, así que aquí solo una suscripción de {{name}} puede leer de ella.",
+      "desktopOnly": "La lectura automática funciona en la app de escritorio de ResetOwl, que consulta {{cli}} en tu ordenador. Abre la app para activarla.",
+      "readAgain": "Leer de nuevo"
+    }
   },
   "signInAgain": {
     "action": "Volver a iniciar sesión",

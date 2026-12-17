@@ -1516,7 +1516,7 @@
     },
     "/api/v1/accounts/{id}/readings": {
       "post": {
-        "description": "For a hand-tracked GLM Coding Plan (Z.AI, BigModel) whose owner turned on automatic reading in the desktop app. Limit windows with the vendor’s own resets, and the tier it named; never a key. Stored with the source `unofficial`.",
+        "description": "For a hand-tracked subscription whose owner turned on automatic reading in the desktop app: a GLM Coding Plan (Z.AI, BigModel) read from the vendor’s unofficial usage endpoint with the person’s key, stored with the source `unofficial`, or a Google AI plan read with Antigravity CLI’s documented `agy usage` command, stored with the source `cli`. Limit windows with the vendor’s own resets, and the tier it named; never a key or a login.",
         "operationId": "reportUsageReading",
         "parameters": [
           {
@@ -1595,7 +1595,7 @@
             "bearer": []
           }
         ],
-        "summary": "Store a reading the desktop app took from a vendor’s unofficial usage endpoint",
+        "summary": "Store a reading the desktop app took for a hand-tracked subscription",
         "tags": ["Accounts"]
       }
     },
@@ -2834,7 +2834,7 @@
           },
           "source": {
             "type": "string",
-            "enum": ["poll", "live", "manual", "unofficial"]
+            "enum": ["poll", "live", "manual", "unofficial", "cli"]
           },
           "status": {
             "type": "string",
@@ -3300,7 +3300,7 @@
                     },
                     "source": {
                       "type": "string",
-                      "enum": ["poll", "live", "manual", "unofficial"]
+                      "enum": ["poll", "live", "manual", "unofficial", "cli"]
                     },
                     "status": {
                       "type": "string",
@@ -3611,7 +3611,7 @@
               },
               "source": {
                 "type": "string",
-                "enum": ["unofficial"]
+                "enum": ["unofficial", "cli"]
               },
               "status": {
                 "type": "string",

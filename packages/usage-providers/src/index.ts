@@ -17,6 +17,7 @@ export {
   nodeProviderEnv,
   readMacKeychain,
 } from './env';
+export { AGY_USAGE_TIMEOUT_MS, parseAgyUsage, readAgyUsage } from './gemini/agy-usage';
 export { defaultGrokHome, grokProvider } from './grok';
 export { parseGrokAuth } from './grok/auth';
 export { billingConfig, monthlyWindow, weeklyWindow } from './grok/billing';

@@ -21,6 +21,7 @@ src/
 ├── codex/             # auth (JWT claims), app-server (the CLI's JSON-RPC usage read), usage-api (wham), sessions, the provider
 ├── grok/              # auth (GROK_HOME/auth.json), billing (the CLI chat proxy's usage view), the provider
 ├── zai/               # quota: the opt-in unofficial reader for Z.AI / BigModel Coding Plans (not a provider)
+├── gemini/            # agy-usage: the opt-in reader of Google AI plans through Antigravity CLI (not a provider)
 └── __tests__/         # vitest; fake homes in os.tmpdir(), fake fetch and keychain
 ```
 
@@ -82,8 +83,9 @@ src/
   network or the real home. A new provider is a folder plus one line in
   `registry.ts`, with specs over a fake home.
 
-Only providers in `LOCAL_PROVIDER_IDS` are `CodingAgentProvider`s. The one
-other thing here is `zai/quota.ts`, the **unofficial usage reader** for the
+Only providers in `LOCAL_PROVIDER_IDS` are `CodingAgentProvider`s. The two
+other things here are readers for hand-tracked plans. The first is
+`zai/quota.ts`, the **unofficial usage reader** for the
 hand-tracked GLM Coding Plans (`UNOFFICIAL_USAGE_READERS` in
 `packages/shared/src/subscriptions/plans.ts`: Z.AI at `api.z.ai`, BigModel at
 `open.bigmodel.cn`). It calls `GET /api/monitor/usage/quota/limit`, which
@@ -97,6 +99,22 @@ call it), with a key the person pasted into the desktop app:
   6 week; credit counts over a lagging percentage; the `TIME_LIMIT` monthly MCP
   window), tolerantly, and a 5-hour reset more than 5 hours away is dropped;
 - `readZaiQuota` never throws, and its snapshot's source is `unofficial`.
+
+The second is `gemini/agy-usage.ts`, the reader for Google AI plans
+(`CLI_USAGE_READERS`). It makes no request of its own: it runs Antigravity
+CLI's documented `agy usage --json` through `env.spawnCli` with no input and
+an empty environment of ours, so `agy` answers from its own keyring login,
+which this package never reads. It is timed out and killed after
+`AGY_USAGE_TIMEOUT_MS`.
+
+- The JSON shape is not documented: `command.data.groups[].buckets[]` is
+  parsed tolerantly. The Gemini models' pool gives `weekly` and `session`;
+  any other pool (Claude and GPT) gives `weekly_model` and `other`, and an
+  unknown window gives `other`.
+- A missing `agy` is `no_credentials`; the CLI's own sign-in wording is
+  `auth_expired` (run `agy login`); anything else is `error`.
+- `readAgyUsage` never throws, and its snapshot's source is `cli`. The
+  output names no account, so it reads whoever is signed in to `agy`.
 
 Rules this package follows: [`provider-integrations.md`](../../.agents/rules/provider-integrations.md)
 (one capability, a provider per vendor; the client-name rule there is set

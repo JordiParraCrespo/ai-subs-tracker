@@ -517,12 +517,12 @@
       "usage": "Usage",
       "record": "Record",
       "subManual": "Subscriptions you track by hand: record usage, or read it automatically in the desktop app, to rank them",
-      "subRecorded": "Subscriptions you track by hand: record their usage to rank them",
       "automatic": "Automatic reading",
       "readerOff": "Turn on",
       "readerOn": "On",
       "readerFailing": "Not working",
       "readUnofficially": "Read from {{name}}’s unofficial usage endpoint",
+      "readFromCli": "Read from {{cli}} on this computer",
       "planReported": "{{name}} reports {{plan}}",
       "planReview": "Review plan"
     },
@@ -772,7 +772,6 @@
       "manual": {
         "title": "Add a {{name}} Coding Plan",
         "titlePlan": "Add a {{name}} plan",
-        "descriptionRecorded": "{{name}} documents no usage API, so ResetOwl tracks this plan from what you enter: its price and billing day here, its usage when you record it.",
         "description": "{{name}} documents no usage API, so ResetOwl tracks this plan from what you enter: its price and billing day here, its usage when you record it. The desktop app can also read usage automatically once it is added.",
         "label": "Name",
         "labelPlaceholder": "e.g. Side project",
@@ -820,7 +819,15 @@
       "getKey": "Get a key from {{name}}",
       "turnOn": "Turn on",
       "replace": "Replace key",
-      "turnOff": "Turn off"
+      "turnOff": "Turn off",
+      "cli": {
+        "description": "While the desktop app is open, ResetOwl reads this plan’s weekly and 5-hour limits from {{cli}} on this computer every 10 minutes.",
+        "howTitle": "Read through {{cli}}",
+        "howText": "ResetOwl runs {{command}} usage --json, as you could in a terminal, and reads its answer. It needs {{cli}} {{version}} or later, signed in to the Google account that pays for this plan. ResetOwl never reads or changes that login. Google does not document the answer’s format, so it may change; when it does, the reading lapses and you record usage by hand again.",
+        "oneLogin": "{{cli}} keeps one login per computer, so only one {{name}} subscription can read from it here.",
+        "desktopOnly": "Automatic reading runs in the ResetOwl desktop app, which asks {{cli}} on your computer. Open the app to turn it on.",
+        "readAgain": "Read again"
+      }
     },
     "signInAgain": {
       "action": "Sign in again",

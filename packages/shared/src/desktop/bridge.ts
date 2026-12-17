@@ -31,9 +31,9 @@ export interface LocalLogin {
 }
 
 /**
- * An account whose usage the desktop app reads from the vendor's unofficial
- * endpoint (opt-in, `UNOFFICIAL_USAGE_READERS`). Describes the key, never
- * holds it.
+ * An account whose usage the desktop app reads, opt-in: from the vendor's
+ * unofficial endpoint with a key (`UNOFFICIAL_USAGE_READERS`), or through
+ * the vendor's CLI (`CLI_USAGE_READERS`). Describes the key, never holds it.
  */
 export interface UsageReaderState {
   /** The ResetOwl account id the key belongs to. */
@@ -62,7 +62,7 @@ export interface CollectorStatus {
   nextRunAt: string | null;
   lastError: string | null;
   logins: LocalLogin[];
-  /** The accounts read from an unofficial usage endpoint on this machine. */
+  /** The hand-tracked accounts whose usage this machine reads. */
   readers: UsageReaderState[];
 }
 
@@ -211,14 +211,16 @@ export interface DesktopBridge {
   };
   usageReaders: {
     /**
-     * Turns on the unofficial usage reader for a hand-tracked account: reads
-     * once with `apiKey` and keeps the key (encrypted with the OS keystore)
-     * only when that worked. The key is sent only to the provider's own site.
+     * Turns on the usage reader for a hand-tracked account and keeps it only
+     * when one reading worked. A `key` reader (Z.AI, BigModel) reads with
+     * `apiKey`, kept encrypted with the OS keystore and sent only to the
+     * provider's own site; a `cli` reader (Google AI) takes `null` and runs
+     * the vendor's CLI, which reads its own login on this machine.
      */
     connect(
       accountId: string,
       provider: ManualProviderId,
-      apiKey: string,
+      apiKey: string | null,
     ): Promise<ConnectUsageReaderResult>;
     /** Forgets the key; the account goes back to readings recorded by hand. */
     disconnect(accountId: string): Promise<void>;

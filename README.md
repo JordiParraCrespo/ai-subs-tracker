@@ -80,7 +80,12 @@ The screens follow the designs in [`designs/`](designs/).
   Google documents no usage API, so **Add subscription → Google AI** records
   the plan at its list price (gemini.google/subscriptions) and **Record**
   stores the 5-hour and weekly percentages, as for a GLM plan. Plus has only
-  a weekly limit.
+  a weekly limit. In the desktop app, **Automatic reading → Turn on** reads
+  them instead from `agy usage --json` (Antigravity CLI 1.5.22 or later,
+  signed in on that computer): no key, the login stays Antigravity's, and the
+  Gemini models' pool drives the ranking (the Claude and GPT pool is kept
+  beside it). `agy` holds one login per computer, so one Google AI
+  subscription per computer reads from it.
 
 **What it never does:** refresh a provider's token itself, send a provider
 credential (or a GLM key you paste) anywhere but that provider, or replace a
@@ -114,7 +119,8 @@ Adding a provider (Grok and others) means a folder in
 `plans.ts`. A provider with no login on the machine and no documented usage
 API (Z.AI, BigModel, Google AI) goes in `MANUAL_PROVIDER_IDS` instead, with no folder:
 it is added in the app and its usage recorded by hand, or read by an opt-in
-unofficial reader where `UNOFFICIAL_USAGE_READERS` lists one.
+unofficial reader where `UNOFFICIAL_USAGE_READERS` lists one, or through the
+vendor's CLI where `CLI_USAGE_READERS` does.
 
 ## Quick start
 

@@ -12,6 +12,7 @@ import {
   parseLocale,
   parseLoginCode,
   parseProvider,
+  parseReaderKey,
   parseReaderProvider,
   parseToken,
 } from '../ipc-validation';
@@ -80,6 +81,7 @@ describe('IPC argument validation', () => {
   it('takes a usage reader only for a provider that has one, never a local login', () => {
     expect(parseReaderProvider('zai')).toBe('zai');
     expect(parseReaderProvider('bigmodel')).toBe('bigmodel');
+    expect(parseReaderProvider('gemini')).toBe('gemini');
     for (const bad of ['codex', 'claude-code', 'toString', '__proto__', '', null]) {
       expect(() => parseReaderProvider(bad)).toThrow(IpcArgumentError);
     }
@@ -99,6 +101,16 @@ describe('IPC argument validation', () => {
     for (const bad of ['short', 'abcd1234\r\nX-Evil: 1', 'abcd 1234 efgh', 'x'.repeat(600), null]) {
       expect(() => parseApiKey(bad)).toThrow(IpcArgumentError);
     }
+  });
+
+  // A CLI reader reads the CLI's own login: a key sent for it is refused
+  // rather than kept, and a key reader still needs a valid one.
+  it('takes no key for a CLI reader and a valid one for a key reader', () => {
+    expect(parseReaderKey('gemini', null)).toBeNull();
+    expect(parseReaderKey('gemini', undefined)).toBeNull();
+    expect(() => parseReaderKey('gemini', 'abcd1234.efgh')).toThrow(IpcArgumentError);
+    expect(parseReaderKey('zai', 'abcd1234.efgh')).toBe('abcd1234.efgh');
+    expect(() => parseReaderKey('zai', null)).toThrow(IpcArgumentError);
   });
 
   it('bounds tokens and treats empty as sign-out', () => {

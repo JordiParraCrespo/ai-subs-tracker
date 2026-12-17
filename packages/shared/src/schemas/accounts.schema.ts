@@ -68,10 +68,12 @@ export type SnapshotStatus = (typeof SNAPSHOT_STATUSES)[number];
  * `poll`: the collector asked the provider; `live`: a running session
  * reported it; `manual`: the person recorded it (providers with no usage API);
  * `unofficial`: the desktop app read it, opt-in, from an endpoint the vendor
- * does not document (`UNOFFICIAL_USAGE_READERS`), so the screens say so.
+ * does not document (`UNOFFICIAL_USAGE_READERS`), so the screens say so;
+ * `cli`: the desktop app read it, opt-in, with the vendor CLI's documented
+ * usage command (`CLI_USAGE_READERS`).
  * At most 10 characters: the column is `varchar(10)`.
  */
-export const SNAPSHOT_SOURCES = ['poll', 'live', 'manual', 'unofficial'] as const;
+export const SNAPSHOT_SOURCES = ['poll', 'live', 'manual', 'unofficial', 'cli'] as const;
 export type SnapshotSource = (typeof SNAPSHOT_SOURCES)[number];
 
 export const usageSnapshotSchema = z.object({
@@ -200,15 +202,17 @@ export const recordUsageSchema = z
 export type RecordUsageInput = z.infer<typeof recordUsageSchema>;
 
 /**
- * A reading the desktop app took from a manual provider's unofficial usage
- * endpoint, with the person's key on their machine. The windows carry the
- * vendor's real reset times; `reportedPlan` is the tier the vendor named
- * (`lite`, `pro`, `max`), kept for information. Never a credential.
+ * A reading the desktop app took for a manual provider: from its unofficial
+ * usage endpoint with the person's key on their machine (`unofficial`), or
+ * with the vendor CLI's documented usage command (`cli`). The API stores it
+ * with the source the provider's reader has, whatever is sent. The windows
+ * carry the vendor's real reset times; `reportedPlan` is the tier the vendor
+ * named (`lite`, `pro`, `max`), kept for information. Never a credential.
  */
 export const reportUsageReadingSchema = z.object({
   reportedPlan: z.string().max(80).nullable(),
   snapshot: usageSnapshotSchema.extend({
-    source: z.literal('unofficial'),
+    source: z.enum(['unofficial', 'cli']),
     status: z.literal('ok'),
     windows: z.array(limitWindowSchema).min(1).max(20),
   }),

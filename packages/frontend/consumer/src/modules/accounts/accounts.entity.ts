@@ -11,7 +11,8 @@ import {
   type ProviderId,
   type RankableAccount,
   reportedPlanMismatch,
-  unofficialUsageReader,
+  type UsageReaderKind,
+  usageReaderKind,
 } from '@flama/shared/subscriptions';
 
 export interface WeeklyPeak {
@@ -94,16 +95,27 @@ export class AccountEntity implements RankableAccount {
   }
 
   /**
-   * Hand-tracked, but the desktop app can read its usage, opt-in, from the
-   * vendor's undocumented endpoint (Z.AI, BigModel).
+   * How the desktop app can read a hand-tracked plan's usage, opt-in: `key`
+   * from the vendor's undocumented endpoint with the person's key (Z.AI,
+   * BigModel), `cli` from the vendor's own CLI signed in on the machine
+   * (Google AI through Antigravity CLI); undefined when it cannot.
    */
-  get hasUnofficialReader(): boolean {
-    return unofficialUsageReader(this.provider) !== undefined;
+  get usageReaderKind(): UsageReaderKind | undefined {
+    return usageReaderKind(this.provider);
+  }
+
+  get hasUsageReader(): boolean {
+    return this.usageReaderKind !== undefined;
   }
 
   /** The last reading came from that unofficial endpoint, so the screens label it. */
   get readUnofficially(): boolean {
     return this.latest?.source === 'unofficial';
+  }
+
+  /** The last reading came from the vendor's CLI on the machine, so the screens label it. */
+  get readFromCli(): boolean {
+    return this.latest?.source === 'cli';
   }
 
   /**

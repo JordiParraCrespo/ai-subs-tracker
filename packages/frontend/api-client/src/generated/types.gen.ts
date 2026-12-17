@@ -247,7 +247,7 @@ export type ExtraUsageResponseDto = {
 
 export type UsageSnapshotResponseDto = {
     capturedAt: string;
-    source: 'poll' | 'live' | 'manual' | 'unofficial';
+    source: 'poll' | 'live' | 'manual' | 'unofficial' | 'cli';
     status: 'ok' | 'auth_stale' | 'auth_expired' | 'no_credentials' | 'rate_limited' | 'error';
     message: string | null;
     windows: Array<LimitWindowResponseDto>;
@@ -418,7 +418,7 @@ export type SyncAccountsRequest = {
         location: string | null;
         snapshot: {
             capturedAt: string;
-            source: 'poll' | 'live' | 'manual' | 'unofficial';
+            source: 'poll' | 'live' | 'manual' | 'unofficial' | 'cli';
             status: 'ok' | 'auth_stale' | 'auth_expired' | 'no_credentials' | 'rate_limited' | 'error';
             message: string | null;
             windows: Array<{
@@ -480,7 +480,7 @@ export type ReportUsageReadingRequest = {
     reportedPlan: string | null;
     snapshot: {
         capturedAt: string;
-        source: 'unofficial';
+        source: 'unofficial' | 'cli';
         status: 'ok';
         message: string | null;
         windows: Array<{
