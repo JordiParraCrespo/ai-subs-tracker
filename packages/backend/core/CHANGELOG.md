@@ -1,5 +1,13 @@
 # @flama/backend-core
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [d68b2ab]
+- Updated dependencies [d68b2ab]
+  - @flama/shared@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

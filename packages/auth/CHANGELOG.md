@@ -1,5 +1,13 @@
 # @flama/auth
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [d68b2ab]
+- Updated dependencies [d68b2ab]
+  - @flama/shared@1.1.0
+
 ## 0.2.0
 
 ### Minor Changes
