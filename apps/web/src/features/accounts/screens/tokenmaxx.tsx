@@ -4,6 +4,7 @@ import { FirstRun } from '../sections/first-run';
 import { TokenmaxxMoves } from '../sections/tokenmaxx-moves';
 import { TokenmaxxPick } from '../sections/tokenmaxx-pick';
 import { TokenmaxxQueue } from '../sections/tokenmaxx-queue';
+import { TokenmaxxSkipped } from '../sections/tokenmaxx-skipped';
 
 /** Which account to use next so nothing you pay for expires unused, as the design lays it out. */
 export function TokenmaxxScreen() {
@@ -18,6 +19,7 @@ export function TokenmaxxScreen() {
         />
         <TokenmaxxPick />
         <TokenmaxxQueue />
+        <TokenmaxxSkipped />
         <TokenmaxxMoves />
       </div>
     </FirstRun>

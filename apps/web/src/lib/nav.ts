@@ -11,8 +11,8 @@ import type { NavItem, NavLink } from '@flama/frontend-web';
 
 /**
  * The workspace's destinations, in the order the sidebar lists them: Dashboard
- * first, then the working surfaces, with Settings held back at the bottom. One
- * model, read by both the sidebar and the command palette, so a page can never
+ * first, then the working surfaces (Tokenmaxx right after the subscriptions
+ * it ranks), with Settings held back at the bottom. One model, read by both the sidebar and the command palette, so a page can never
  * appear in one and not the other.
  *
  * Every row is ungated: each screen reads only the caller's own profile and
@@ -25,9 +25,9 @@ import type { NavItem, NavLink } from '@flama/frontend-web';
 export const NAV = [
   { to: '/dashboard', icon: LayoutDashboard, labelKey: 'dashboard', policies: [] },
   { to: '/accounts', icon: CreditCard, labelKey: 'accounts', policies: [] },
+  { to: '/tokenmaxx', icon: Flame, labelKey: 'tokenmaxx', policies: [] },
   { to: '/people', icon: Users, labelKey: 'people', policies: [] },
   { to: '/usage', icon: Activity, labelKey: 'usage', policies: [] },
-  { to: '/tokenmaxx', icon: Flame, labelKey: 'tokenmaxx', policies: [] },
   { to: '/renewals', icon: CalendarDays, labelKey: 'renewals', policies: [] },
 ] as const satisfies readonly NavItem[];
 

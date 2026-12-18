@@ -14,10 +14,16 @@ import { useTranslation } from 'react-i18next';
 import { useResetIn } from '../hooks/use-reset-in';
 import { useSwitchAccount } from '../hooks/use-switch-account';
 import { PROVIDER_NAMES } from '../lib/providers';
-import { type TokenmaxxRow, type TokenmaxxStatus, tokenmaxxRows } from '../lib/tokenmaxx-model';
+import {
+  type TokenmaxxRow,
+  type TokenmaxxStatus,
+  tokenmaxxRows,
+  tokenmaxxSkipped,
+} from '../lib/tokenmaxx-model';
 
 const ICON = { className: 'size-4', strokeWidth: 1.5 } as const;
-const TEMPLATE = '40px minmax(200px,1.6fr) minmax(180px,1.4fr) 80px 100px 100px 120px 76px';
+const TEMPLATE =
+  '40px minmax(200px,1.6fr) minmax(160px,1.2fr) minmax(120px,0.9fr) 80px 100px 100px 120px 76px';
 const STATUSES: TokenmaxxStatus[] = ['expiring', 'under', 'track', 'hot', 'limit'];
 
 /** The design's queue: every account in the order to use it, against an even pace. */
@@ -29,6 +35,7 @@ export function TokenmaxxQueue() {
   const [provider, setProvider] = useState<ProviderId | 'all'>('all');
   const [status, setStatus] = useState<TokenmaxxStatus | 'all'>('all');
   const all = tokenmaxxRows(accounts, new Date(now));
+  const skipped = tokenmaxxSkipped(accounts, new Date(now)).length;
   const rows = all.filter(
     (row) =>
       (provider === 'all' || row.account.provider === provider) &&
@@ -58,7 +65,7 @@ export function TokenmaxxQueue() {
     },
     {
       key: 'usage',
-      label: t('accounts.tm.usageWindow'),
+      label: t('accounts.tm.weekUsed'),
       render: (row) => (
         <div className="flex flex-row items-center gap-2.5">
           <div className="ds-meter flex-1">
@@ -77,6 +84,26 @@ export function TokenmaxxQueue() {
           <span className="ds-text-label w-9 text-right">{Math.round(row.used)}%</span>
         </div>
       ),
+    },
+    {
+      key: 'session',
+      label: t('accounts.tm.sessionUsed'),
+      render: (row) =>
+        row.session === null ? (
+          <span className="ds-cell-sub">{t('accounts.tm.noSession')}</span>
+        ) : (
+          <div className="flex flex-row items-center gap-2.5">
+            <div className="ds-meter flex-1">
+              <div
+                className="ds-meter__fill ds-meter__fill--neutral"
+                data-hot={row.session >= 95 ? '' : undefined}
+                // oxlint-disable-next-line no-inline-styles -- the fill is the reading
+                style={{ width: `${row.session.toFixed(1)}%` }}
+              />
+            </div>
+            <span className="ds-text-label w-9 text-right">{Math.round(row.session)}%</span>
+          </div>
+        ),
     },
     {
       key: 'left',
@@ -162,6 +189,9 @@ export function TokenmaxxQueue() {
           onChange={setStatus}
         />
         <div className="flex-1" />
+        <span className="ds-text-label ds-muted">
+          {t('accounts.tm.ranking', { ranked: all.length, total: all.length + skipped })}
+        </span>
         <div className="ds-text-label ds-muted flex items-center gap-4">
           <span className="flex items-center gap-1.5">
             <span className="ds-legend-used" />

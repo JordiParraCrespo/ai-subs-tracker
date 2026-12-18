@@ -33,6 +33,12 @@ test('tokenmaxx picks the headroom that expires first and switches to it', async
   // Codex Plus resets in hours with most of its week left: use it or lose it.
   await expect(page.getByText('Use next')).toBeVisible();
   await expect(page.getByText('Codex · Plus').first()).toBeVisible();
+  // Both windows are labelled apart, and the queue says how many of the
+  // tracked accounts it ranks, so none drops out unexplained.
+  await expect(page.getByText('Used this week').first()).toBeVisible();
+  await expect(page.getByText('Used this session').first()).toBeVisible();
+  await expect(page.getByText('Ranking 2 of 2 accounts')).toBeVisible();
+  await expect(page.getByText('Not in the queue')).toHaveCount(0);
   await page.getByRole('button', { name: 'Switch to it' }).click();
   await expect(page.getByRole('button', { name: 'In use' })).toBeVisible();
 
