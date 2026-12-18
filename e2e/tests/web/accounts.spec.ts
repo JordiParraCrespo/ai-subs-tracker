@@ -466,12 +466,11 @@ test('a Google AI plan read through Antigravity CLI says so, and needs no key', 
   await expect(page.getByText('Gemini home').first()).toBeVisible();
   await expect(page.getByText('Read from Antigravity CLI on this computer')).toBeVisible();
 
-  // In a browser there is no CLI to run: the dialog says how it works and where it runs.
+  // In a browser there is no CLI to run: the reader is off and the dialog says where it runs.
   await page.getByRole('button', { name: 'Turn on', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Read through Antigravity CLI')).toBeVisible();
-  await expect(dialog.getByText('one login per computer')).toBeVisible();
-  await expect(dialog.getByText('runs in the ResetOwl desktop app')).toBeVisible();
+  await expect(dialog.getByText('Off', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Open the ResetOwl desktop app')).toBeVisible();
   await expect(dialog.getByLabel(/API key/)).toHaveCount(0);
 
   await api.dispose();

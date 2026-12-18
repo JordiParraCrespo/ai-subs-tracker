@@ -1,7 +1,7 @@
 import {
   Alert,
   AlertDescription,
-  AlertTitle,
+  DsBadge,
   DsButton,
   DsModal,
   DsModalBody,
@@ -59,36 +59,40 @@ export function ReadUsageFromCliDialog({
       },
     });
 
+  const ok = state?.status === 'ok' || state?.status === null;
+  const status = ok
+    ? t('accounts.reader.on', {
+        ago: formatResetIn(state.lastReadAt, now, locale) ?? t('accounts.reader.notYet'),
+      })
+    : state
+      ? (state.message ?? t('accounts.reader.failed', { name: cli.name }))
+      : reader.available
+        ? t('accounts.reader.cli.needs', words)
+        : t('accounts.reader.cli.desktopOnly');
+
   return (
     <DsModal open onOpenChange={(open) => !open && onClose()}>
       <DsModalHeader
         title={t('accounts.reader.title', { name: cli.name })}
-        description={t('accounts.reader.cli.description', words)}
+        description={t('accounts.reader.cli.description')}
         closeLabel={t('common.close')}
       />
-      <DsModalBody>
-        <Alert variant="paused">
-          <AlertTitle>{t('accounts.reader.cli.howTitle', words)}</AlertTitle>
-          <AlertDescription>{t('accounts.reader.cli.howText', words)}</AlertDescription>
-        </Alert>
-        <p className="ds-t-sub m-0">{t('accounts.reader.cli.oneLogin', words)}</p>
-        {!reader.available && (
-          <p className="ds-t-sub m-0">{t('accounts.reader.cli.desktopOnly', words)}</p>
-        )}
-        {state?.status === 'ok' && (
-          <p className="ds-t-sub m-0">
-            {t('accounts.reader.on', {
-              ago: formatResetIn(state.lastReadAt, now, locale) ?? t('accounts.reader.notYet'),
-            })}
-          </p>
-        )}
-        {state && state.status !== 'ok' && state.status !== null && (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {state.message ?? t('accounts.reader.failed', { name: cli.name })}
-            </AlertDescription>
-          </Alert>
-        )}
+      <DsModalBody className="ds-modal__body--rows">
+        <div className="ds-setting-row">
+          <div className="ds-setting-row__meta">
+            <span className="ds-label-strong">{cli.name}</span>
+            <span className="ds-t-sub">{status}</span>
+          </div>
+          <div className="ds-setting-row__control">
+            <DsBadge tone={!state ? 'neutral' : ok ? 'info' : 'negative'}>
+              {!state
+                ? t('accounts.reader.cli.off')
+                : ok
+                  ? t('accounts.group.readerOn')
+                  : t('accounts.group.readerFailing')}
+            </DsBadge>
+          </div>
+        </div>
         {reader.connect.error && (
           <Alert variant="destructive">
             <AlertDescription>{reader.connect.error.message}</AlertDescription>

@@ -551,12 +551,11 @@
     "replace": "Replace key",
     "turnOff": "Turn off",
     "cli": {
-      "description": "While the desktop app is open, ResetOwl reads this plan’s weekly and 5-hour limits from {{cli}} on this computer every 10 minutes.",
-      "howTitle": "Read through {{cli}}",
-      "howText": "ResetOwl runs {{command}} usage --json, as you could in a terminal, and reads its answer. It needs {{cli}} {{version}} or later, signed in to the Google account that pays for this plan. ResetOwl never reads or changes that login. Google does not document the answer’s format, so it may change; when it does, the reading lapses and you record usage by hand again.",
-      "oneLogin": "{{cli}} keeps one login per computer, so only one {{name}} subscription can read from it here.",
-      "desktopOnly": "Automatic reading runs in the ResetOwl desktop app, which asks {{cli}} on your computer. Open the app to turn it on.",
-      "readAgain": "Read again"
+      "description": "Reads this plan’s limits from Antigravity CLI on this computer every 10 minutes. No key needed.",
+      "needs": "Needs Antigravity CLI {{version}} or later, signed in.",
+      "desktopOnly": "Open the ResetOwl desktop app to turn this on.",
+      "readAgain": "Read again",
+      "off": "Off"
     }
   },
   "signInAgain": {
