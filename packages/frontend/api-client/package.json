@@ -1,6 +1,6 @@
 {
   "name": "@flama/api-client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sideEffects": false,
   "private": true,
   "//": "The generated SDK uses platform fetch through @hey-api/client-fetch. Do not add axios or another HTTP library.",

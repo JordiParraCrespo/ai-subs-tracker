@@ -1,5 +1,12 @@
 # @flama/shared
 
+## 1.1.0
+
+### Minor Changes
+
+- d68b2ab: Read a Google AI plan's usage through Antigravity CLI. In the desktop app, Automatic reading → Turn on runs `agy usage --json` (Antigravity CLI 1.5.22 or later) on the computer every few minutes: no key, the login stays Antigravity's, and only one Google AI subscription per computer reads from it, since `agy` holds one login. The Gemini models' weekly and 5-hour limits drive the ranking; the Claude and GPT pool is kept beside them. Readings carry the new snapshot source `cli`, are labelled "Read from Antigravity CLI on this computer", and lapse like hand-typed ones.
+- d68b2ab: Track Google AI subscriptions by hand: Plus ($4.99), Pro ($19.99), Ultra 5x ($99.99) and Ultra 20x ($199.99), as gemini.google/subscriptions lists them. Their coding agent, Antigravity CLI, keeps its login in the OS keyring and Google documents no usage API, so the plan is added in the app and its 5-hour and weekly usage recorded like a GLM Coding Plan's. A migration widens the provider check to `gemini`.
+
 ## 1.0.0
 
 ### Major Changes
