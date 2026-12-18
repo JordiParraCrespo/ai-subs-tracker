@@ -1,15 +1,26 @@
 import type { ConnectUsageReaderResult, UsageReaderState } from '@flama/shared/desktop';
 import type { ReportUsageReadingInput } from '@flama/shared/schemas/accounts';
-import type { ManualProviderId } from '@flama/shared/subscriptions';
+import {
+  cliUsageReader,
+  type ManualProviderId,
+  usageReaderKind,
+  usageReaderSource,
+} from '@flama/shared/subscriptions';
 import type { QuotaReading } from '@flama/usage-providers';
 import type { ReadingResult } from './api-client';
 import type { Encryptor, TokenFs } from './token-store';
 
 /**
- * The opt-in unofficial usage readers: for a hand-tracked GLM Coding Plan
- * (Z.AI, BigModel) whose owner pasted their plan key, read the vendor's
- * undocumented quota endpoint on each collector run and send the windows to
- * ResetOwl. Recording by hand stays the fallback.
+ * The opt-in usage readers for hand-tracked subscriptions, run on each
+ * collector run, sending the windows to ResetOwl. Recording by hand stays the
+ * fallback. Two kinds (`usageReaderKind`):
+ *
+ * - `key`: a GLM Coding Plan (Z.AI, BigModel) whose owner pasted their plan
+ *   key, read from the vendor's undocumented quota endpoint;
+ * - `cli`: a Google AI plan, read by running Antigravity CLI's documented
+ *   `agy usage --json` on this machine. No key: `agy` reads its own login,
+ *   which ResetOwl never touches. `agy` holds one login per machine, so only
+ *   one such account is linked to it at a time.
  *
  * The key:
  * - is kept only on this machine, encrypted with the OS keystore (Electron's
@@ -28,8 +39,15 @@ export const READER_RATE_LIMIT_PAUSE_MS = 15 * 60_000;
 
 interface StoredKey {
   provider: ManualProviderId;
-  /** The key, encrypted with `safeStorage`, base64. */
-  key: string;
+  /** The key, encrypted with `safeStorage`, base64; absent for a reader that needs none (`cli`). */
+  key?: string;
+}
+
+/** One linked reader: its key, or null for a reader that needs none. */
+export interface StoredReader {
+  accountId: string;
+  provider: ManualProviderId;
+  apiKey: string | null;
 }
 
 interface KeyFile {
@@ -38,8 +56,10 @@ interface KeyFile {
 }
 
 export interface ReaderKeyStore {
-  list(): Promise<Array<{ accountId: string; provider: ManualProviderId; apiKey: string }>>;
-  put(accountId: string, provider: ManualProviderId, apiKey: string): Promise<void>;
+  /** Every linked reader; one with a key only when the keystore can decrypt it. */
+  list(): Promise<StoredReader[]>;
+  /** Links a reader; a key is encrypted, and refused without a keystore. */
+  put(accountId: string, provider: ManualProviderId, apiKey: string | null): Promise<void>;
   remove(accountId: string): Promise<void>;
   /** False when there is no keystore to encrypt with, so nothing may be kept. */
   available(): boolean;
@@ -76,10 +96,18 @@ export function createReaderKeyStore(deps: {
   return {
     available: () => encryptor.isEncryptionAvailable(),
     async list() {
-      if (!encryptor.isEncryptionAvailable()) return [];
+      const canDecrypt = encryptor.isEncryptionAvailable();
       const data = await load();
-      const out: Array<{ accountId: string; provider: ManualProviderId; apiKey: string }> = [];
+      const out: StoredReader[] = [];
       for (const [accountId, stored] of Object.entries(data.keys)) {
+        if (stored.key === undefined) {
+          // Keyless only for a reader that needs no key; anything else is a damaged entry.
+          if (usageReaderKind(stored.provider) === 'cli') {
+            out.push({ accountId, provider: stored.provider, apiKey: null });
+          }
+          continue;
+        }
+        if (!canDecrypt) continue;
         try {
           const apiKey = encryptor.decryptString(Buffer.from(stored.key, 'base64'));
           if (apiKey) out.push({ accountId, provider: stored.provider, apiKey });
@@ -90,12 +118,14 @@ export function createReaderKeyStore(deps: {
       return out;
     },
     async put(accountId, provider, apiKey) {
-      if (!encryptor.isEncryptionAvailable()) throw new Error('No keystore to encrypt the key.');
+      if (apiKey !== null && !encryptor.isEncryptionAvailable()) {
+        throw new Error('No keystore to encrypt the key.');
+      }
       const data = await load();
-      data.keys[accountId] = {
-        provider,
-        key: encryptor.encryptString(apiKey).toString('base64'),
-      };
+      data.keys[accountId] =
+        apiKey === null
+          ? { provider }
+          : { provider, key: encryptor.encryptString(apiKey).toString('base64') };
       await write(data);
     },
     async remove(accountId) {
@@ -109,7 +139,8 @@ export function createReaderKeyStore(deps: {
 
 export interface UsageReadersDeps {
   store: ReaderKeyStore;
-  read(provider: ManualProviderId, apiKey: string): Promise<QuotaReading>;
+  /** One reading: with the key for a `key` reader, through the vendor's CLI (null) for a `cli` one. */
+  read(provider: ManualProviderId, apiKey: string | null): Promise<QuotaReading>;
   post(accountId: string, input: ReportUsageReadingInput, token: string): Promise<ReadingResult>;
   now(): Date;
   log(line: string): void;
@@ -131,19 +162,38 @@ export class UsageReaders {
   }
 
   /**
-   * Reads once with the pasted key and keeps it only when the vendor answered
-   * with limits and ResetOwl took the reading.
+   * Reads once (with the pasted key, or through the vendor's CLI) and links
+   * the reader only when the vendor answered with limits and ResetOwl took
+   * the reading.
    */
   async connect(
     accountId: string,
     provider: ManualProviderId,
-    apiKey: string,
+    apiKey: string | null,
     token: string | null,
   ): Promise<ConnectUsageReaderResult> {
     // Taken before any await, so a Turn off pressed after this always wins.
     const mine = this.bump(accountId);
     if (!token) return { ok: false, message: 'Sign in to ResetOwl first.', reader: null };
-    if (!this.deps.store.available()) {
+    const kind = usageReaderKind(provider);
+    if (!kind || (kind === 'key') !== (apiKey !== null)) {
+      return { ok: false, message: 'This subscription cannot be read that way.', reader: null };
+    }
+    if (kind === 'cli') {
+      // The CLI holds one login per machine: a second subscription would read the same one.
+      const other = (await this.deps.store.list()).find(
+        (r) => r.provider === provider && r.accountId !== accountId,
+      );
+      if (other) {
+        const name = cliUsageReader(provider)?.name ?? 'The CLI';
+        return {
+          ok: false,
+          message: `${name} has one login per computer, and another subscription already reads it here. Turn that one off first.`,
+          reader: null,
+        };
+      }
+    }
+    if (kind === 'key' && !this.deps.store.available()) {
       return {
         ok: false,
         message:
@@ -188,8 +238,9 @@ export class UsageReaders {
       const last = this.lastAttempt.get(accountId);
       if (last !== undefined && now - last < READER_MIN_INTERVAL_MS) continue;
       if ((this.pausedUntil.get(accountId) ?? 0) > now) continue;
-      // A refused key is not tried again until the person pastes a new one.
-      if (this.state.get(accountId)?.status === 'auth_expired') continue;
+      // A refused key is not tried again until the person pastes a new one;
+      // a signed-out CLI is, since signing it back in is all it takes.
+      if (apiKey !== null && this.state.get(accountId)?.status === 'auth_expired') continue;
       const outcome = await this.readAndSend(accountId, provider, apiKey, token);
       if (outcome.status === 'gone') {
         this.deps.log(`account ${accountId} is no longer tracked; its usage reader key is removed`);
@@ -225,7 +276,7 @@ export class UsageReaders {
   private async readAndSend(
     accountId: string,
     provider: ManualProviderId,
-    apiKey: string,
+    apiKey: string | null,
     token: string,
   ): Promise<UsageReaderState | (Omit<UsageReaderState, 'status'> & { status: 'gone' })> {
     const at = this.deps.now();
@@ -245,7 +296,11 @@ export class UsageReaders {
         accountId,
         {
           reportedPlan: reading.reportedPlan,
-          snapshot: { ...reading.snapshot, source: 'unofficial', status: 'ok' },
+          snapshot: {
+            ...reading.snapshot,
+            source: usageReaderSource(apiKey === null ? 'cli' : 'key'),
+            status: 'ok',
+          },
         },
         token,
       );

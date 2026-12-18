@@ -65,12 +65,12 @@ describe('AccountMapper: hand-tracked accounts', () => {
   });
 });
 
-describe('AccountMapper.toUnofficialSnapshot', () => {
+describe('AccountMapper.toReaderSnapshot', () => {
   // Regression: a desktop clock running ahead filed readings in the future,
   // where they would outrank every later one as "latest".
   it('pins the source and stamps the reading when it arrived, not when the desktop says', () => {
     const at = new Date('2026-11-05T12:00:00.000Z');
-    const stored = new AccountMapper().toUnofficialSnapshot(
+    const stored = new AccountMapper().toReaderSnapshot(
       {
         capturedAt: '2099-01-01T00:00:00.000Z',
         source: 'unofficial',
@@ -79,9 +79,28 @@ describe('AccountMapper.toUnofficialSnapshot', () => {
         windows: [],
         extraUsage: null,
       },
+      'key',
       at,
     );
     expect(stored).toMatchObject({ source: 'unofficial', capturedAt: at.toISOString() });
+  });
+
+  // A desktop cannot relabel where a reading came from: a key reader's
+  // reading sent as `cli` is still stored as unofficial, and the other way.
+  it('pins the source to the account’s reader, whatever was sent', () => {
+    const at = new Date('2026-12-17T12:00:00.000Z');
+    const sent = {
+      capturedAt: at.toISOString(),
+      source: 'unofficial' as const,
+      status: 'ok' as const,
+      message: null,
+      windows: [],
+      extraUsage: null,
+    };
+    expect(new AccountMapper().toReaderSnapshot(sent, 'cli', at).source).toBe('cli');
+    expect(new AccountMapper().toReaderSnapshot({ ...sent, source: 'cli' }, 'key', at).source).toBe(
+      'unofficial',
+    );
   });
 });
 

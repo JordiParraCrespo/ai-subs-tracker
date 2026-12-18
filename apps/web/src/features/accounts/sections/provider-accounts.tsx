@@ -4,12 +4,13 @@ import type { AccountEntity } from '@flama/frontend-consumer';
 import { useAccounts } from '@flama/frontend-consumer/react';
 import { dateFormatter, useLocale } from '@flama/frontend-web';
 import { useNow } from '@flama/react-hooks';
-import { isManualProvider, type ProviderId } from '@flama/shared/subscriptions';
+import { cliUsageReader, isManualProvider, type ProviderId } from '@flama/shared/subscriptions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LimitRow } from '../components/limit-row';
 import { EditAccountDialog } from '../dialogs/edit-account';
 import { ReadUsageDialog } from '../dialogs/read-usage';
+import { ReadUsageFromCliDialog } from '../dialogs/read-usage-from-cli';
 import { RecordUsageDialog } from '../dialogs/record-usage';
 import { RemoveAccountDialog } from '../dialogs/remove-account';
 import { SignInAgainDialog } from '../dialogs/sign-in-again';
@@ -151,6 +152,13 @@ export function ProviderAccounts({ provider }: { provider: ProviderId }) {
                   {t('accounts.group.readUnofficially', { name: PROVIDER_NAMES[account.provider] })}
                 </span>
               )}
+              {account.readFromCli && (
+                <span className="ds-t-sub">
+                  {t('accounts.group.readFromCli', {
+                    cli: cliUsageReader(account.provider)?.name,
+                  })}
+                </span>
+              )}
               {account.reportedPlanMismatch && (
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1">
@@ -187,7 +195,7 @@ export function ProviderAccounts({ provider }: { provider: ProviderId }) {
                         {t('accounts.group.record')}
                       </DsButton>
                     </div>
-                    {account.hasUnofficialReader && (
+                    {account.hasUsageReader && (
                       <div className="flex items-center gap-2">
                         <span className="ds-text-label min-w-0 flex-1 truncate">
                           {t('accounts.group.automatic')}
@@ -282,13 +290,24 @@ export function ProviderAccounts({ provider }: { provider: ProviderId }) {
       {dialog?.kind === 'record' && (
         <RecordUsageDialog account={dialog.account} onClose={() => setDialog(null)} />
       )}
-      {dialog?.kind === 'read' && isManualProvider(dialog.account.provider) && (
-        <ReadUsageDialog
-          account={dialog.account}
-          provider={dialog.account.provider}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog?.kind === 'read' &&
+        isManualProvider(dialog.account.provider) &&
+        dialog.account.usageReaderKind === 'cli' && (
+          <ReadUsageFromCliDialog
+            account={dialog.account}
+            provider={dialog.account.provider}
+            onClose={() => setDialog(null)}
+          />
+        )}
+      {dialog?.kind === 'read' &&
+        isManualProvider(dialog.account.provider) &&
+        dialog.account.usageReaderKind === 'key' && (
+          <ReadUsageDialog
+            account={dialog.account}
+            provider={dialog.account.provider}
+            onClose={() => setDialog(null)}
+          />
+        )}
       {dialog?.kind === 'sign-in' && !isManualProvider(dialog.account.provider) && (
         <SignInAgainDialog
           account={dialog.account}

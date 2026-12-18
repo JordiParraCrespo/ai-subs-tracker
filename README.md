@@ -3,7 +3,8 @@
 Use up the AI coding plans you pay for.
 
 ResetOwl is a desktop app for people who run several personal **Claude Code**,
-**Codex** and **Grok Build** subscriptions, and can track a **GLM Coding Plan** (Z.AI or BigModel) beside them. It finds the logins on your computer, shows how
+**Codex** and **Grok Build** subscriptions, and can track a **GLM Coding Plan** (Z.AI or BigModel) and a **Google AI** plan
+(Plus, Pro, Ultra) beside them. It finds the logins on your computer, shows how
 much of each plan's 5-hour and weekly allowance is left, and tells you which
 account to use next so nothing you paid for expires unused ("tokenmaxxing").
 It also prices your usage at API rates, so you can see what each plan is worth.
@@ -73,6 +74,18 @@ The screens follow the designs in [`designs/`](designs/).
   off or remove the subscription. Readings say they came from an unofficial
   endpoint and lapse like hand-typed ones when they stop arriving; recording
   by hand stays the fallback.
+- **Google AI plans (Plus, Pro, Ultra 5x, Ultra 20x) are tracked by hand.**
+  Their coding agent is Antigravity CLI (`agy`), which replaced Gemini CLI
+  for these plans on 2026-06-18. It keeps its login in the OS keyring, and
+  Google documents no usage API, so **Add subscription → Google AI** records
+  the plan at its list price (gemini.google/subscriptions) and **Record**
+  stores the 5-hour and weekly percentages, as for a GLM plan. Plus has only
+  a weekly limit. In the desktop app, **Automatic reading → Turn on** reads
+  them instead from `agy usage --json` (Antigravity CLI 1.5.22 or later,
+  signed in on that computer): no key, the login stays Antigravity's, and the
+  Gemini models' pool drives the ranking (the Claude and GPT pool is kept
+  beside it). `agy` holds one login per computer, so one Google AI
+  subscription per computer reads from it.
 
 **What it never does:** refresh a provider's token itself, send a provider
 credential (or a GLM key you paste) anywhere but that provider, or replace a
@@ -104,9 +117,10 @@ Built on the [Flama](https://github.com/JordiParraCrespo/flama-ai) boilerplate
 Adding a provider (Grok and others) means a folder in
 `packages/usage-providers`, its id in `LOCAL_PROVIDER_IDS`, and its plans in
 `plans.ts`. A provider with no login on the machine and no documented usage
-API (Z.AI, BigModel) goes in `MANUAL_PROVIDER_IDS` instead, with no folder:
+API (Z.AI, BigModel, Google AI) goes in `MANUAL_PROVIDER_IDS` instead, with no folder:
 it is added in the app and its usage recorded by hand, or read by an opt-in
-unofficial reader where `UNOFFICIAL_USAGE_READERS` lists one.
+unofficial reader where `UNOFFICIAL_USAGE_READERS` lists one, or through the
+vendor's CLI where `CLI_USAGE_READERS` does.
 
 ## Quick start
 

@@ -1,5 +1,6 @@
 import { AppError } from '@flama/backend-core';
 import type { AggregateID } from '@flama/backend-ddd';
+import { findPlan } from '@flama/shared/subscriptions';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { ACCOUNT_REPOSITORY, USAGE_REPOSITORY } from '../../account.di-tokens';
@@ -34,7 +35,11 @@ export class RecordAccountUsageCommandHandler
     if (found.isNone()) throw new AppError(AccountErrors.NOT_FOUND);
     const account = found.unwrap();
     if (!account.isManual) throw new AppError(AccountErrors.USAGE_READ_AUTOMATICALLY);
-    const snapshot = manualSnapshot(command.usage, new Date());
+    // A plan with no 5-hour window (Google AI Plus) gets no 5-hour reading:
+    // one would let Tokenmaxx count it at a limit the plan does not have.
+    const weeklyOnly = findPlan(account.planId)?.windows === 'weekly';
+    const usage = weeklyOnly ? { ...command.usage, sessionUtilization: null } : command.usage;
+    const snapshot = manualSnapshot(usage, new Date());
     await this.usage.recordSnapshot(account.id, snapshot, SNAPSHOT_RETENTION_DAYS);
     return account.id;
   }

@@ -11,7 +11,9 @@ import {
   type PlanDefinition,
   type ProviderId,
   resolvePlan,
+  type UsageReaderKind,
   unofficialUsageReader,
+  usageReaderKind,
 } from '@flama/shared/subscriptions';
 
 export interface AccountProps {
@@ -233,6 +235,16 @@ export class AccountEntity extends AggregateRoot<AccountProps> {
    */
   get hasUnofficialReader(): boolean {
     return unofficialUsageReader(this.props.provider) !== undefined;
+  }
+
+  /**
+   * How the desktop app can read this hand-tracked account's usage, opt-in:
+   * with a key, from an unofficial endpoint (`key`), or through the vendor's
+   * CLI and its documented usage command (`cli`, `CLI_USAGE_READERS`);
+   * undefined when it is only recorded by hand.
+   */
+  get usageReaderKind(): UsageReaderKind | undefined {
+    return usageReaderKind(this.props.provider);
   }
 
   /** The person's chosen plan, else the one the provider reports, else unknown. */

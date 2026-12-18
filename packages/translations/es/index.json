@@ -522,6 +522,7 @@
       "readerOn": "Activada",
       "readerFailing": "No funciona",
       "readUnofficially": "Leído del endpoint de uso no oficial de {{name}}",
+      "readFromCli": "Leído de {{cli}} en este ordenador",
       "planReported": "{{name}} indica {{plan}}",
       "planReview": "Revisar plan"
     },
@@ -692,7 +693,8 @@
         "codex": "Inicia sesión en openai.com",
         "grok": "Inicia sesión en x.ai",
         "zai": "Añádelo a mano: plan, precio y día de cobro",
-        "bigmodel": "China continental. Añádelo a mano, como Z.AI"
+        "bigmodel": "China continental. Añádelo a mano, como Z.AI",
+        "gemini": "Gemini y Antigravity. Añádelo a mano: plan, precio y día de cobro"
       },
       "claude": {
         "title": "Termina de iniciar sesión en Claude",
@@ -769,6 +771,7 @@
       "failed": "No se completó el inicio de sesión.",
       "manual": {
         "title": "Añadir un {{name}} Coding Plan",
+        "titlePlan": "Añadir un plan de {{name}}",
         "description": "{{name}} no documenta ninguna API de uso, así que ResetOwl sigue este plan con lo que introduces: aquí su precio y día de cobro, y su uso cuando lo registres. Una vez añadido, la app de escritorio también puede leer el uso automáticamente.",
         "label": "Nombre",
         "labelPlaceholder": "p. ej. Proyecto personal",
@@ -816,7 +819,14 @@
       "getKey": "Obtener una clave en {{name}}",
       "turnOn": "Activar",
       "replace": "Cambiar clave",
-      "turnOff": "Desactivar"
+      "turnOff": "Desactivar",
+      "cli": {
+        "description": "Lee los límites de este plan de Antigravity CLI en este ordenador cada 10 minutos. Sin clave.",
+        "needs": "Necesita Antigravity CLI {{version}} o posterior, con la sesión iniciada.",
+        "desktopOnly": "Abre la app de escritorio de ResetOwl para activarlo.",
+        "readAgain": "Leer de nuevo",
+        "off": "Desactivado"
+      }
     },
     "signInAgain": {
       "action": "Volver a iniciar sesión",

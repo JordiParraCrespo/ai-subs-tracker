@@ -317,6 +317,65 @@ test('a Z.AI Coding Plan is added by hand and its usage recorded', async ({ page
   await api.dispose();
 });
 
+test('a Google AI Ultra plan is added by hand at its list price, with no key to give', async ({
+  page,
+}) => {
+  const { user, api } = await provisionedUser('geminiadd');
+  await syncTwoAccounts(api);
+  await signInAs(page, user);
+
+  await page.goto('/accounts');
+  await page.getByRole('button', { name: 'Add subscription' }).click();
+  await page.getByRole('button', { name: /^GA Google AI\b/ }).click();
+  await expect(page.getByText('Add a Google AI plan')).toBeVisible();
+  // Its reader is Antigravity CLI on the computer, so there is no key to mention.
+  await expect(page.getByText('No API key needed')).toHaveCount(0);
+
+  await page.getByLabel('Name', { exact: true }).fill('Gemini work');
+  await page.locator('#add-manual-account-plan').click();
+  await page.getByRole('option', { name: /^Ultra 20x/ }).click();
+  await expect(page.getByPlaceholder('List price: $200')).toBeVisible();
+  await page.getByRole('button', { name: 'Add subscription' }).last().click();
+  await expect(page.getByText('Subscription added')).toBeVisible();
+
+  await reloadFromServer(page);
+  await page.goto('/accounts/gemini');
+  await expect(page.getByText('read it automatically in the desktop app')).toBeVisible();
+  await expect(page.getByText('Gemini work').first()).toBeVisible();
+  await expect(page.getByText('Automatic reading')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await page.getByLabel('5-hour window used (%)').fill('20');
+  await page.getByLabel('Weekly allowance used (%)').fill('40');
+  await page.getByRole('button', { name: 'Record', exact: true }).last().click();
+  await expect(page.getByText('Usage recorded')).toBeVisible();
+
+  await reloadFromServer(page);
+  await page.goto('/accounts');
+  await expect(page.getByText('Google AI · Ultra 20x').first()).toBeVisible();
+
+  await api.dispose();
+});
+
+test('a Google AI Plus plan, weekly only, is not asked for a 5-hour figure', async ({ page }) => {
+  const { user, api } = await provisionedUser('geminiplus');
+  const created = await api.post(`${API_URL}/api/v1/accounts`, {
+    data: { provider: 'gemini', label: 'Gemini plus', planId: 'gemini-plus' },
+  });
+  expect(created.ok()).toBe(true);
+  await signInAs(page, user);
+
+  await page.goto('/accounts/gemini');
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await expect(page.getByLabel('Weekly allowance used (%)')).toBeVisible();
+  await expect(page.getByLabel('5-hour window used (%)')).toHaveCount(0);
+  await page.getByLabel('Weekly allowance used (%)').fill('30');
+  await page.getByRole('button', { name: 'Record', exact: true }).last().click();
+  await expect(page.getByText('Usage recorded')).toBeVisible();
+
+  await api.dispose();
+});
+
 test('a GLM plan read from its unofficial endpoint says so, and the reader is the desktop app’s', async ({
   page,
 }) => {
@@ -364,6 +423,54 @@ test('a GLM plan read from its unofficial endpoint says so, and the reader is th
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Unofficial endpoint')).toBeVisible();
   await expect(dialog.getByText('runs in the ResetOwl desktop app')).toBeVisible();
+  await expect(dialog.getByLabel(/API key/)).toHaveCount(0);
+
+  await api.dispose();
+});
+
+test('a Google AI plan read through Antigravity CLI says so, and needs no key', async ({
+  page,
+}) => {
+  const { user, api } = await provisionedUser('geminicli');
+  const created = await api.post(`${API_URL}/api/v1/accounts`, {
+    data: { provider: 'gemini', label: 'Gemini home', planId: 'gemini-pro' },
+  });
+  const account = await created.json();
+  // What the desktop app sends after running `agy usage --json`.
+  const reading = await api.post(`${API_URL}/api/v1/accounts/${account.id}/readings`, {
+    data: {
+      reportedPlan: null,
+      snapshot: {
+        capturedAt: new Date().toISOString(),
+        source: 'cli',
+        status: 'ok',
+        message: null,
+        windows: [
+          {
+            key: 'gemini-weekly',
+            kind: 'weekly',
+            label: 'Gemini Models · weekly',
+            utilization: 42,
+            resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+            windowMinutes: 10080,
+          },
+        ],
+        extraUsage: null,
+      },
+    },
+  });
+  expect(reading.ok()).toBe(true);
+  await signInAs(page, user);
+
+  await page.goto('/accounts/gemini');
+  await expect(page.getByText('Gemini home').first()).toBeVisible();
+  await expect(page.getByText('Read from Antigravity CLI on this computer')).toBeVisible();
+
+  // In a browser there is no CLI to run: the reader is off and the dialog says where it runs.
+  await page.getByRole('button', { name: 'Turn on', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Off', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Open the ResetOwl desktop app')).toBeVisible();
   await expect(dialog.getByLabel(/API key/)).toHaveCount(0);
 
   await api.dispose();

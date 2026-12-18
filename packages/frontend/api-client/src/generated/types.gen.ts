@@ -247,7 +247,7 @@ export type ExtraUsageResponseDto = {
 
 export type UsageSnapshotResponseDto = {
     capturedAt: string;
-    source: 'poll' | 'live' | 'manual' | 'unofficial';
+    source: 'poll' | 'live' | 'manual' | 'unofficial' | 'cli';
     status: 'ok' | 'auth_stale' | 'auth_expired' | 'no_credentials' | 'rate_limited' | 'error';
     message: string | null;
     windows: Array<LimitWindowResponseDto>;
@@ -264,7 +264,7 @@ export type WeeklyPeakResponseDto = {
 
 export type AccountResponseDto = {
     id: string;
-    provider: 'claude-code' | 'codex' | 'grok' | 'zai' | 'bigmodel';
+    provider: 'claude-code' | 'codex' | 'grok' | 'zai' | 'bigmodel' | 'gemini';
     externalId: string;
     /**
      * The person's label, else the email
@@ -418,7 +418,7 @@ export type SyncAccountsRequest = {
         location: string | null;
         snapshot: {
             capturedAt: string;
-            source: 'poll' | 'live' | 'manual' | 'unofficial';
+            source: 'poll' | 'live' | 'manual' | 'unofficial' | 'cli';
             status: 'ok' | 'auth_stale' | 'auth_expired' | 'no_credentials' | 'rate_limited' | 'error';
             message: string | null;
             windows: Array<{
@@ -454,7 +454,7 @@ export type SyncAccountsRequest = {
 };
 
 export type CreateAccountRequest = {
-    provider: 'zai' | 'bigmodel';
+    provider: 'zai' | 'bigmodel' | 'gemini';
     label: string;
     email?: string | null;
     planId: string;
@@ -480,7 +480,7 @@ export type ReportUsageReadingRequest = {
     reportedPlan: string | null;
     snapshot: {
         capturedAt: string;
-        source: 'unofficial';
+        source: 'unofficial' | 'cli';
         status: 'ok';
         message: string | null;
         windows: Array<{

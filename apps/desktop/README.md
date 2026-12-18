@@ -29,7 +29,7 @@ terminal follow the account marked active.
   | `browser-sign-in.ts` | Google sign-in in the system browser: a one-attempt loopback listener on `127.0.0.1` that the API sends back a single-use token to (`desktop-sign-in.config.ts` in the API) |
   | `local-logins.ts` | reads every login (`@flama/usage-providers`), builds `SyncAccountsInput` |
   | `api-client.ts` | `POST /api/v1/accounts/sync`, and `POST /api/v1/accounts/:id/readings` for the usage readers |
-  | `usage-readers.ts` | the opt-in unofficial usage readers (Z.AI, BigModel): each pasted Coding Plan key `safeStorage`-encrypted in `userData/usage-readers.json`, read at most every 5 min after a sync, sent only to its vendor |
+  | `usage-readers.ts` | the opt-in usage readers: Z.AI and BigModel's unofficial endpoint, each pasted Coding Plan key `safeStorage`-encrypted in `userData/usage-readers.json`, and Google AI through `agy usage --json`, with no key and one account per machine; read at most every 5 min after a sync, sent only to its vendor |
   | `collector.ts` | the loop: every 10 min, refresh (≤1/min), backoff, 401, rate-limit pause, live sends, then the usage readers |
   | `pointers.ts` | `~/.resetowl/active/<provider>`, which login terminals use |
   | `shell-integration.ts` | the `claude` / `codex` shell functions and the rc-file install |

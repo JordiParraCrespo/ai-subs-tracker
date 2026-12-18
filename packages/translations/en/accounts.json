@@ -252,6 +252,7 @@
     "readerOn": "On",
     "readerFailing": "Not working",
     "readUnofficially": "Read from {{name}}’s unofficial usage endpoint",
+    "readFromCli": "Read from {{cli}} on this computer",
     "planReported": "{{name}} reports {{plan}}",
     "planReview": "Review plan"
   },
@@ -422,7 +423,8 @@
       "codex": "Sign in through openai.com",
       "grok": "Sign in through x.ai",
       "zai": "Add it by hand: plan, price and billing day",
-      "bigmodel": "Mainland China. Add it by hand, like Z.AI"
+      "bigmodel": "Mainland China. Add it by hand, like Z.AI",
+      "gemini": "Gemini and Antigravity. Add it by hand: plan, price and billing day"
     },
     "claude": {
       "title": "Finish signing in to Claude",
@@ -499,6 +501,7 @@
     "failed": "Sign-in did not finish.",
     "manual": {
       "title": "Add a {{name}} Coding Plan",
+      "titlePlan": "Add a {{name}} plan",
       "description": "{{name}} documents no usage API, so ResetOwl tracks this plan from what you enter: its price and billing day here, its usage when you record it. The desktop app can also read usage automatically once it is added.",
       "label": "Name",
       "labelPlaceholder": "e.g. Side project",
@@ -546,7 +549,14 @@
     "getKey": "Get a key from {{name}}",
     "turnOn": "Turn on",
     "replace": "Replace key",
-    "turnOff": "Turn off"
+    "turnOff": "Turn off",
+    "cli": {
+      "description": "Reads this plan’s limits from Antigravity CLI on this computer every 10 minutes. No key needed.",
+      "needs": "Needs Antigravity CLI {{version}} or later, signed in.",
+      "desktopOnly": "Open the ResetOwl desktop app to turn this on.",
+      "readAgain": "Read again",
+      "off": "Off"
+    }
   },
   "signInAgain": {
     "action": "Sign in again",

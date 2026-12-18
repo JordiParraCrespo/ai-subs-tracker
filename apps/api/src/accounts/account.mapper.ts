@@ -7,7 +7,12 @@ import type {
   SyncAccount,
   UsageSnapshot,
 } from '@flama/shared/schemas/accounts';
-import { apiCostCents, priceFor } from '@flama/shared/subscriptions';
+import {
+  apiCostCents,
+  priceFor,
+  type UsageReaderKind,
+  usageReaderSource,
+} from '@flama/shared/subscriptions';
 import { Injectable } from '@nestjs/common';
 import { AccountOrmEntity } from './database/account.orm-entity';
 import { TokenUsageDailyOrmEntity } from './database/token-usage-daily.orm-entity';
@@ -185,12 +190,13 @@ export class AccountMapper implements Mapper<AccountEntity, AccountOrmEntity, Ac
   }
 
   /**
-   * A reading the desktop's unofficial reader sent, as stored: its source
-   * pinned to `unofficial` and stamped when it arrived, so a desktop clock
-   * that is off cannot file it in the future.
+   * A reading a desktop usage reader sent, as stored: its source pinned to
+   * the one the account's reader has (`unofficial` for a key, `cli` for a
+   * vendor CLI), whatever was sent, and stamped when it arrived, so a desktop
+   * clock that is off cannot file it in the future.
    */
-  toUnofficialSnapshot(snapshot: UsageSnapshot, at: Date): UsageSnapshot {
-    return { ...snapshot, source: 'unofficial', capturedAt: at.toISOString() };
+  toReaderSnapshot(snapshot: UsageSnapshot, kind: UsageReaderKind, at: Date): UsageSnapshot {
+    return { ...snapshot, source: usageReaderSource(kind), capturedAt: at.toISOString() };
   }
 
   /** The tier a vendor named in a reading, as a sighting that changes nothing else. */

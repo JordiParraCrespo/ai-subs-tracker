@@ -17,7 +17,7 @@ export function RemoveAccountDialog({
   const { t } = useTranslation();
   const archive = useArchiveAccount({
     onSuccess: () => {
-      if (account.hasUnofficialReader) void desktopBridge?.usageReaders.disconnect(account.id);
+      if (account.hasUsageReader) void desktopBridge?.usageReaders.disconnect(account.id);
       onClose();
     },
   });

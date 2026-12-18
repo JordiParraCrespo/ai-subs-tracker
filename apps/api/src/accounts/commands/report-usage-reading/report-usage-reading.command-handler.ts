@@ -13,11 +13,13 @@ import { ReportUsageReadingCommand } from './report-usage-reading.command';
 const SNAPSHOT_RETENTION_DAYS = 90;
 
 /**
- * Stores a reading the desktop app took, opt-in, from a hand-tracked
- * provider's unofficial usage endpoint (Z.AI, BigModel). The key it used
- * never reaches the API: only the windows, their resets and the tier do. The
- * reading keeps its `unofficial` source, so the screens say where it came
- * from and let it lapse like one typed by hand.
+ * Stores a reading the desktop app took, opt-in, for a hand-tracked provider:
+ * from its unofficial usage endpoint with a key (Z.AI, BigModel), or through
+ * the vendor CLI's documented usage command (Google AI's `agy usage`). No key
+ * or login ever reaches the API: only the windows, their resets and the tier
+ * do. The reading is stored with its reader's source (`unofficial`, `cli`),
+ * so the screens say where it came from and let it lapse like one typed by
+ * hand.
  */
 @CommandHandler(ReportUsageReadingCommand)
 export class ReportUsageReadingCommandHandler
@@ -35,11 +37,12 @@ export class ReportUsageReadingCommandHandler
     const found = await this.accounts.findOwned(command.userId, command.accountId);
     if (found.isNone()) throw new AppError(AccountErrors.NOT_FOUND);
     const account = found.unwrap();
-    if (!account.hasUnofficialReader) throw new AppError(AccountErrors.NO_USAGE_READER);
+    const kind = account.usageReaderKind;
+    if (!kind) throw new AppError(AccountErrors.NO_USAGE_READER);
     const at = new Date();
     await this.usage.recordSnapshot(
       account.id,
-      this.mapper.toUnofficialSnapshot(command.snapshot, at),
+      this.mapper.toReaderSnapshot(command.snapshot, kind, at),
       SNAPSHOT_RETENTION_DAYS,
     );
     if (command.reportedPlan && command.reportedPlan !== account.reportedPlan) {

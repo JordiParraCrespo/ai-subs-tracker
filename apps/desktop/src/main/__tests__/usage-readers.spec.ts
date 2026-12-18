@@ -77,7 +77,7 @@ function harness(
   });
   const readings = [...(opts.readings ?? [])];
   const posts = [...(opts.posts ?? [])];
-  const reads: Array<{ provider: ManualProviderId; apiKey: string }> = [];
+  const reads: Array<{ provider: ManualProviderId; apiKey: string | null }> = [];
   const sent: Array<{ accountId: string; input: ReportUsageReadingInput; token: string }> = [];
   const readers = new UsageReaders({
     store,
@@ -229,5 +229,71 @@ describe('UsageReaders', () => {
     await h.readers.disconnect(ACCOUNT);
     expect(await h.store.list()).toEqual([]);
     expect(h.readers.states()).toEqual([]);
+  });
+});
+
+describe('UsageReaders, through a vendor CLI', () => {
+  const OTHER = '1c8d9b6f-4a1b-4d2f-8e3c-7b2a3f4e5d6c';
+  const cliOk: QuotaReading = {
+    ...ok,
+    reportedPlan: null,
+    snapshot: ok.snapshot ? { ...ok.snapshot, source: 'cli' } : null,
+  };
+
+  // agy reads its own login: nothing is pasted, nothing secret is kept, and
+  // a machine with no keystore can still link it.
+  it('links a Google AI plan with no key and no keystore, and sends a CLI reading', async () => {
+    const h = harness({ readings: [cliOk], keystore: false });
+
+    const result = await h.readers.connect(ACCOUNT, 'gemini', null, 'session');
+
+    expect(result).toMatchObject({ ok: true, reader: { accountId: ACCOUNT, provider: 'gemini' } });
+    expect(h.reads).toEqual([{ provider: 'gemini', apiKey: null }]);
+    expect(h.sent[0]?.input.snapshot.source).toBe('cli');
+    expect(await h.store.list()).toEqual([
+      { accountId: ACCOUNT, provider: 'gemini', apiKey: null },
+    ]);
+  });
+
+  it('refuses a key for a CLI reader and no key for a key reader, and reads nothing', async () => {
+    const h = harness();
+    expect((await h.readers.connect(ACCOUNT, 'gemini', KEY, 'session')).ok).toBe(false);
+    expect((await h.readers.connect(ACCOUNT, 'zai', null, 'session')).ok).toBe(false);
+    expect(h.reads).toHaveLength(0);
+  });
+
+  // agy holds one login per machine: two subscriptions linked to it would
+  // both be credited with the same account's usage.
+  it('links one Google AI subscription per machine', async () => {
+    const h = harness({ readings: [cliOk, cliOk] });
+    expect((await h.readers.connect(ACCOUNT, 'gemini', null, 'session')).ok).toBe(true);
+
+    const second = await h.readers.connect(OTHER, 'gemini', null, 'session');
+
+    expect(second.ok).toBe(false);
+    expect(second.message).toContain('one login per computer');
+    expect(h.reads).toHaveLength(1);
+    await h.readers.disconnect(ACCOUNT);
+    expect((await h.readers.connect(OTHER, 'gemini', null, 'session')).ok).toBe(true);
+  });
+
+  // A signed-out agy comes back by `agy login`, with nothing to paste here:
+  // the reader keeps trying instead of waiting for a new key.
+  it('keeps reading a CLI that was signed out', async () => {
+    const h = harness({
+      readings: [
+        cliOk,
+        { status: 'auth_expired', message: 'run agy login', reportedPlan: null, snapshot: null },
+        cliOk,
+      ],
+    });
+    await h.readers.connect(ACCOUNT, 'gemini', null, 'session');
+    h.advance(READER_MIN_INTERVAL_MS);
+    await h.readers.runAll('session');
+    expect(h.readers.states()[0]).toMatchObject({ status: 'auth_expired' });
+    h.advance(READER_MIN_INTERVAL_MS);
+    await h.readers.runAll('session');
+    expect(h.readers.states()[0]).toMatchObject({ status: 'ok' });
+    expect(h.reads).toHaveLength(3);
   });
 });

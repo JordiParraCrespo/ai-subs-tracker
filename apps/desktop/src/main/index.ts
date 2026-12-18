@@ -11,6 +11,7 @@ import {
   nodeProviderEnv,
   type ProviderEnv,
   parseClaudeStatusline,
+  readAgyUsage,
   readZaiQuota,
 } from '@flama/usage-providers';
 import {
@@ -235,7 +236,10 @@ async function main(): Promise<void> {
       fs: { readFile, writeFile, rm },
       log,
     }),
-    read: (provider, apiKey) => readZaiQuota(providerEnv(), { provider, apiKey }),
+    read: (provider, apiKey) =>
+      apiKey === null
+        ? readAgyUsage(providerEnv())
+        : readZaiQuota(providerEnv(), { provider, apiKey }),
     post: (accountId, input, token) =>
       postReading({
         apiUrl: config.apiUrl,
